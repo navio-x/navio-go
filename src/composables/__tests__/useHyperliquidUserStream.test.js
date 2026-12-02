@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { applyOrderUpdates } from "../useHyperliquidOpenOrders";
+import { applyOrderUpdates, applyFillsToOrders } from "../useHyperliquidOpenOrders";
 import { mergeFills } from "../useHyperliquidTradeHistory";
 
 const order = (oid, coin = "@107", extra = {}) => ({ coin, side: "B", limitPx: "70", sz: "1", oid, timestamp: oid, origSz: "1", ...extra });
@@ -22,6 +22,26 @@ describe("applyOrderUpdates", () => {
     expect(applyOrderUpdates([], updates, "@107")).toEqual([]);
     expect(applyOrderUpdates([], updates, null)).toHaveLength(1);
     expect(applyOrderUpdates([order(1)], [{ status: "open" }, null], "@107")).toHaveLength(1);
+  });
+});
+
+describe("applyFillsToOrders", () => {
+  it("takes each fill off its order's remaining size and keeps origSz", () => {
+    const start = [order(1, "@107", { sz: "100", origSz: "100" }), order(2)];
+    const next = applyFillsToOrders(start, [
+      { oid: 1, sz: "30.5" },
+      { oid: 1, sz: "9.5" },
+      { oid: 7, sz: "1" },
+    ]);
+    expect(Number(next[0].sz)).toBe(60);
+    expect(next[0].origSz).toBe("100");
+    expect(next[1]).toBe(start[1]);
+  });
+
+  it("returns the same list when no fill matches, and never goes below zero", () => {
+    const start = [order(1)];
+    expect(applyFillsToOrders(start, [{ oid: 5, sz: "1" }])).toBe(start);
+    expect(Number(applyFillsToOrders(start, [{ oid: 1, sz: "3" }])[0].sz)).toBe(0);
   });
 });
 

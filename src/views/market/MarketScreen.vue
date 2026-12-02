@@ -339,11 +339,35 @@
             :key="o.oid"
             class="border-t border-gray-200 dark:border-gh-700 px-4 py-3 flex items-center justify-between gap-2"
           >
-            <div class="min-w-0">
-              <p class="text-sm font-medium" :class="o.side === 'B' ? 'text-buy' : 'text-sell'">
-                {{ o.side === 'B' ? $t('market.buy') : $t('market.sell') }} {{ formatSize(o.sz) }} {{ market.baseSymbol }}
-              </p>
-              <p class="text-xs text-gray-400 dark:text-gray-500">{{ $t('market.priceLabel') }}: {{ formatPrice(o.limitPx) }}</p>
+            <div class="min-w-0 flex items-center gap-3">
+              <!-- How much of the order has filled, as a ring -->
+              <div
+                class="relative shrink-0 w-9 h-9"
+                role="img"
+                :aria-label="$t('market.filledPercent', { pct: filledPct(o) })"
+                :title="$t('market.filledPercent', { pct: filledPct(o) })"
+              >
+                <svg viewBox="0 0 36 36" class="w-full h-full -rotate-90">
+                  <circle cx="18" cy="18" r="15" fill="none" stroke-width="3" class="stroke-gray-200 dark:stroke-gh-600" />
+                  <circle
+                    cx="18" cy="18" r="15" fill="none" stroke-width="3" stroke-linecap="round"
+                    pathLength="100"
+                    :stroke-dasharray="`${filledPct(o)} 100`"
+                    class="transition-[stroke-dasharray] duration-500"
+                    :class="[o.side === 'B' ? 'stroke-buy' : 'stroke-sell', filledPct(o) === 0 ? 'opacity-0' : '']"
+                  />
+                </svg>
+                <span class="absolute inset-0 flex items-center justify-center text-[9px] font-semibold tabular-nums text-gray-600 dark:text-gray-300">{{ filledPct(o) }}%</span>
+              </div>
+              <div class="min-w-0">
+                <p class="text-sm font-medium" :class="o.side === 'B' ? 'text-buy' : 'text-sell'">
+                  {{ o.side === 'B' ? $t('market.buy') : $t('market.sell') }} {{ formatSize(o.origSz ?? o.sz) }} {{ market.baseSymbol }}
+                </p>
+                <p class="text-xs text-gray-400 dark:text-gray-500 truncate">
+                  {{ $t('market.priceLabel') }}: {{ formatPrice(o.limitPx) }}
+                  · {{ $t('market.filledAmount', { filled: formatSize(filledSize(o)), total: formatSize(o.origSz ?? o.sz) }) }}
+                </p>
+              </div>
             </div>
             <button
               @click="askCancel(o.oid)"
@@ -650,6 +674,19 @@ function formatSize(value) {
   const num = Number(value)
   if (!Number.isFinite(num)) return value
   return num.toLocaleString(undefined, { maximumFractionDigits: 6 })
+}
+
+// Open orders: `sz` is what is left, `origSz` what was placed.
+function filledSize(order) {
+  const orig = Number(order.origSz ?? order.sz)
+  const left = Number(order.sz)
+  return Number.isFinite(orig) && Number.isFinite(left) ? Math.max(0, orig - left) : 0
+}
+// Whole percent, floored so an order shows 100% only once it fully filled.
+function filledPct(order) {
+  const orig = Number(order.origSz ?? order.sz)
+  if (!(orig > 0)) return 0
+  return Math.min(100, Math.floor((filledSize(order) / orig) * 100 + 1e-9))
 }
 
 function formatFillTime(ms) {

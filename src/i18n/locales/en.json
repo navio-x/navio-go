@@ -894,6 +894,8 @@
     "bookGrouping": "Price grouping",
     "bookRatio": "Buy / sell ratio",
     "bookCumulative": "Cumulative total up to each price",
+    "filledPercent": "{pct}% filled",
+    "filledAmount": "Filled {filled} / {total}",
     "sizePercent": "Share of available balance",
     "chart": "Price chart",
     "noChartData": "No price data for this interval yet.",

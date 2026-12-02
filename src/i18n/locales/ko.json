@@ -894,6 +894,8 @@
     "bookGrouping": "가격 묶음 단위",
     "bookRatio": "매수 / 매도 비율",
     "bookCumulative": "각 가격까지의 누적 합계",
+    "filledPercent": "{pct}% 체결",
+    "filledAmount": "체결 {filled} / {total}",
     "sizePercent": "사용 가능 잔액 대비 비율",
     "chart": "가격 차트",
     "noChartData": "이 구간의 가격 데이터가 아직 없습니다.",

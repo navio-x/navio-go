@@ -894,6 +894,8 @@
     "bookGrouping": "Группировка цен",
     "bookRatio": "Соотношение покупки и продажи",
     "bookCumulative": "Накопленный итог до каждой цены",
+    "filledPercent": "Исполнено {pct}%",
+    "filledAmount": "Исполнено {filled} / {total}",
     "sizePercent": "Доля доступного баланса",
     "chart": "График цены",
     "noChartData": "Для этого интервала пока нет ценовых данных.",

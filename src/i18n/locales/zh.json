@@ -894,6 +894,8 @@
     "bookGrouping": "价格合并",
     "bookRatio": "买卖比例",
     "bookCumulative": "到各价格的累计总量",
+    "filledPercent": "已成交 {pct}%",
+    "filledAmount": "已成交 {filled} / {total}",
     "sizePercent": "占可用余额的比例",
     "chart": "价格图表",
     "noChartData": "此时间区间暂无价格数据。",

@@ -894,6 +894,8 @@
     "bookGrouping": "Preisgruppierung",
     "bookRatio": "Kauf-/Verkaufsverhältnis",
     "bookCumulative": "Kumulierte Summe bis zu jedem Preis",
+    "filledPercent": "{pct} % ausgeführt",
+    "filledAmount": "Ausgeführt {filled} / {total}",
     "sizePercent": "Anteil am verfügbaren Guthaben",
     "chart": "Preischart",
     "noChartData": "Für dieses Intervall gibt es noch keine Preisdaten.",

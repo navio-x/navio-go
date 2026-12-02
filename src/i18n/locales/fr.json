@@ -894,6 +894,8 @@
     "bookGrouping": "Regroupement des prix",
     "bookRatio": "Ratio achat / vente",
     "bookCumulative": "Total cumulé jusqu'à chaque prix",
+    "filledPercent": "{pct} % exécuté",
+    "filledAmount": "Exécuté {filled} / {total}",
     "sizePercent": "Part du solde disponible",
     "chart": "Graphique des prix",
     "noChartData": "Pas encore de données de prix pour cet intervalle.",

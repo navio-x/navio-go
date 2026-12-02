@@ -1,10 +1,13 @@
 import { ref, watch, onMounted, onUnmounted } from "vue";
 import { App as CapApp } from "@capacitor/app";
+import { formatUnits } from "viem";
+import { safeParseUnits } from "@/lib/hyperliquid/decimal";
 import { fetchOpenOrders } from "@/lib/hyperliquid/api";
 import { subscribeUserStream } from "@/lib/hyperliquid/userStream";
 
 // REST cadence while the socket is down, and the slower reconcile pass while
-// it is up (orderUpdates carries status changes only, not partial fills).
+// it is up (orderUpdates carries status changes only, not partial fills —
+// those come from userFills, see applyFillsToOrders).
 const FALLBACK_POLL_MS = 10_000;
 const RECONCILE_POLL_MS = 60_000;
 
@@ -23,6 +26,30 @@ export function applyOrderUpdates(orders, updates, coin) {
     next = u.status === "open" ? [o, ...without] : without;
   }
   return next;
+}
+
+// Sizes never carry more fractional digits than this on Hyperliquid spot.
+const SZ_DECIMALS = 8;
+
+/**
+ * Takes live fills off the open orders they belong to (matched by oid), so a
+ * partial fill shows the moment it happens: orderUpdates says nothing until
+ * the order is done. `sz` is what is left; `origSz` stays as placed. Returns
+ * the same array when no fill touches an order. Pure — exported for tests.
+ */
+export function applyFillsToOrders(orders, fills) {
+  const filledByOid = new Map();
+  for (const f of fills) {
+    if (f?.oid == null) continue;
+    filledByOid.set(f.oid, (filledByOid.get(f.oid) ?? 0n) + safeParseUnits(f.sz, SZ_DECIMALS));
+  }
+  if (!orders.some((o) => filledByOid.has(o.oid))) return orders;
+  return orders.map((o) => {
+    const filled = filledByOid.get(o.oid);
+    if (!filled) return o;
+    const left = safeParseUnits(o.sz, SZ_DECIMALS) - filled;
+    return { ...o, sz: formatUnits(left > 0n ? left : 0n, SZ_DECIMALS) };
+  });
 }
 
 /**
@@ -95,6 +122,11 @@ export function useHyperliquidOpenOrders(address, coin) {
       onClose() {
         connected.value = false;
         startPolling(FALLBACK_POLL_MS);
+      },
+      // A snapshot repeats history the open-order sizes already reflect.
+      onUserFills(fills, isSnapshot) {
+        if (isSnapshot) return;
+        orders.value = applyFillsToOrders(orders.value, fills);
       },
       onOrderUpdates(updates) {
         const c = coin.value;

@@ -894,6 +894,8 @@
     "bookGrouping": "価格のグループ化",
     "bookRatio": "買い / 売り比率",
     "bookCumulative": "各価格までの累計",
+    "filledPercent": "{pct}% 約定",
+    "filledAmount": "約定 {filled} / {total}",
     "sizePercent": "利用可能残高に対する割合",
     "chart": "価格チャート",
     "noChartData": "この期間の価格データはまだありません。",

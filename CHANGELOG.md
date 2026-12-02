@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.13-alpha
+
+### Added
+- Advanced trading: each **open order** now shows how much of it has filled — a ring in the order's colour with the percentage inside, and "Filled 40 / 100" under the price. The order's line shows the amount it was placed with instead of what is left
+- Partial fills move the ring the moment they happen: fills from the live account feed are taken off the order right away, instead of waiting for the 60-second refresh
+
+### Known limitations
+- Not tried on screen yet; checked with the test suite and a build
+
 ## 0.1.12-alpha
 
 ### Added
