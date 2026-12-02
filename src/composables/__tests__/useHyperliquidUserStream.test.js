@@ -39,9 +39,9 @@ describe("mergeFills", () => {
     expect(next.map((f) => f.tid)).toEqual([3, 1]);
   });
 
-  it("caps to 30 rows", () => {
-    const many = Array.from({ length: 40 }, (_, i) => fill(i, i));
-    expect(mergeFills([], many, true, null)).toHaveLength(30);
+  it("caps to the 2000 rows userFills returns at most", () => {
+    const many = Array.from({ length: 2010 }, (_, i) => fill(i, i));
+    expect(mergeFills([], many, true, null)).toHaveLength(2000);
   });
 });
 

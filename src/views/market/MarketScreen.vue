@@ -72,8 +72,9 @@
       </div>
 
       <!-- Trade panel — Binance-style: order entry on the left, compact
-           order book on the right (5 asks / mid / 5 bids, or 10 levels of a
-           single side — see bookView). -->
+           order book on the right (asks / mid / bids, or a single side —
+           see bookView), every level the exchange sends, scrolling within
+           the height the order entry gives it. -->
       <div class="rounded-2xl border border-gray-200 dark:border-gh-700 bg-white dark:bg-gh-800 p-3 grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-3">
         <!-- LEFT: Buy/Sell order entry -->
         <div class="min-w-0 space-y-2.5">
@@ -218,14 +219,16 @@
 
         <!-- RIGHT: compact order book. Tapping a level fills the limit price,
              and on the opposite side also the size up to it (pickLevel). -->
-        <div class="min-w-0 flex flex-col">
+        <div class="relative min-w-0">
+        <div class="absolute inset-0 flex flex-col">
           <div class="pb-1 grid grid-cols-2 text-[10px] font-medium text-gray-400 dark:text-gray-500">
             <span>{{ $t('market.price') }}</span>
-            <span class="text-right">{{ $t('market.size') }}</span>
+            <span class="text-right">{{ bookCumulative ? $t('market.total') : $t('market.size') }}</span>
           </div>
 
-          <!-- Asks (red) — best ask nearest the mid -->
-          <div v-if="bookView !== 'bids'" class="flex-1 flex flex-col justify-end">
+          <!-- Asks (red) — best ask nearest the mid. Column-reversed, so the
+               list starts scrolled to its bottom, next to the mid. -->
+          <div v-if="bookView !== 'bids'" class="flex-1 min-h-0 overflow-y-auto flex flex-col-reverse">
             <p v-if="shownBook.asks.value.length === 0" class="py-3 text-[11px] text-gray-400 dark:text-gray-500 text-center">
               {{ $t('market.noOrders') }}
             </p>
@@ -233,18 +236,18 @@
               v-for="lvl in shownAsks"
               :key="'ask-' + lvl.px"
               @click="pickLevel(lvl, 'ask')"
-              class="relative w-full py-[3px] grid grid-cols-2 text-[11px] tabular-nums text-left"
+              class="shrink-0 relative w-full py-[3px] grid grid-cols-2 text-[11px] tabular-nums text-left"
             >
               <div class="absolute inset-y-0 right-0 bg-sell/15 dark:bg-sell/25" :style="{ width: depthPct(lvl) }" />
               <span class="relative truncate text-sell">{{ formatPrice(lvl.px) }}</span>
-              <span class="relative truncate text-right text-gray-600 dark:text-gray-300">{{ formatSize(lvl.sz) }}</span>
+              <span class="relative truncate text-right text-gray-600 dark:text-gray-300">{{ formatSize(bookCumulative ? lvl.total : lvl.sz) }}</span>
             </button>
           </div>
 
-          <p class="my-1 py-1 text-base font-bold tabular-nums text-gray-900 dark:text-white truncate">{{ formatPrice(book.mid.value) }}</p>
+          <p class="shrink-0 my-1 py-1 text-base font-bold tabular-nums text-gray-900 dark:text-white truncate">{{ formatPrice(book.mid.value) }}</p>
 
           <!-- Bids (green) — best bid nearest the mid -->
-          <div v-if="bookView !== 'asks'" class="flex-1">
+          <div v-if="bookView !== 'asks'" class="flex-1 min-h-0 overflow-y-auto">
             <p v-if="shownBook.bids.value.length === 0" class="py-3 text-[11px] text-gray-400 dark:text-gray-500 text-center">
               {{ $t('market.noOrders') }}
             </p>
@@ -252,18 +255,18 @@
               v-for="lvl in shownBids"
               :key="'bid-' + lvl.px"
               @click="pickLevel(lvl, 'bid')"
-              class="relative w-full py-[3px] grid grid-cols-2 text-[11px] tabular-nums text-left"
+              class="shrink-0 relative w-full py-[3px] grid grid-cols-2 text-[11px] tabular-nums text-left"
             >
               <div class="absolute inset-y-0 right-0 bg-buy/15 dark:bg-buy/25" :style="{ width: depthPct(lvl) }" />
               <span class="relative truncate text-buy">{{ formatPrice(lvl.px) }}</span>
-              <span class="relative truncate text-right text-gray-600 dark:text-gray-300">{{ formatSize(lvl.sz) }}</span>
+              <span class="relative truncate text-right text-gray-600 dark:text-gray-300">{{ formatSize(bookCumulative ? lvl.total : lvl.sz) }}</span>
             </button>
           </div>
 
           <!-- Buy vs sell: each side's share of the size resting in the book -->
           <div
             v-if="bookRatio"
-            class="pt-2 flex items-center gap-1.5 text-[10px] tabular-nums"
+            class="shrink-0 pt-2 flex items-center gap-1.5 text-[10px] tabular-nums"
             :title="$t('market.bookRatio')"
             :aria-label="$t('market.bookRatio')"
           >
@@ -276,7 +279,7 @@
           </div>
 
           <!-- Price grouping, and which side(s) of the book to show -->
-          <div class="pt-2 flex items-center justify-end gap-1">
+          <div class="shrink-0 pt-2 flex items-center justify-end gap-1">
             <select
               v-if="groupOptions.length > 1"
               v-model="groupExp"
@@ -286,6 +289,14 @@
             >
               <option v-for="opt in groupOptions" :key="opt.label" :value="opt.exp">{{ opt.label }}</option>
             </select>
+            <button
+              @click="bookCumulative = !bookCumulative"
+              :title="$t('market.bookCumulative')"
+              :aria-label="$t('market.bookCumulative')"
+              :aria-pressed="bookCumulative"
+              class="w-6 h-6 rounded-md flex items-center justify-center text-[13px] font-semibold leading-none text-gray-700 dark:text-gray-200 transition-colors"
+              :class="bookCumulative ? 'bg-gray-200 dark:bg-gh-600' : 'bg-gray-100 dark:bg-gh-700 opacity-60'"
+            >Σ</button>
             <button
               v-for="view in BOOK_VIEWS"
               :key="view.id"
@@ -299,6 +310,7 @@
               <span v-for="(bar, i) in view.bars" :key="i" class="h-[2px] rounded-full" :class="bar" />
             </button>
           </div>
+        </div>
         </div>
       </div>
 
@@ -349,7 +361,7 @@
           </p>
           <div
             v-for="f in tradeHistory.fills.value"
-            :key="f.hash + f.oid"
+            :key="f.tid"
             class="border-t border-gray-200 dark:border-gh-700 px-4 py-3 flex items-center justify-between gap-2"
           >
             <div class="min-w-0">
@@ -485,13 +497,13 @@ const marketNotFound = ref(false)
 const market = ref(null) // { coin, pairName, baseSymbol, quoteSymbol, baseSzDecimals }
 const coin = computed(() => market.value?.coin ?? null)
 
-// Order book rows: both sides share the column, a single side gets all of it.
-const BOOK_LEVELS_BOTH = 5
-const BOOK_LEVELS_SINGLE = 10
+// Order book rows: every level the exchange sends (up to ~20 a side); the
+// column scrolls when they don't fit.
+const BOOK_LEVELS = Infinity
 
 // The websocket connection lives only on this screen — closed automatically
 // on unmount/background by the composable itself.
-const book = useHyperliquidOrderBook(coin, { levels: BOOK_LEVELS_SINGLE })
+const book = useHyperliquidOrderBook(coin, { levels: BOOK_LEVELS })
 const hl = useHyperliquidBalances(evmAddress)
 const openOrders = useHyperliquidOpenOrders(evmAddress, coin)
 const tradeHistory = useHyperliquidTradeHistory(evmAddress, coin)
@@ -536,10 +548,24 @@ const BOOK_VIEWS = [
   { id: 'bids', label: 'market.bids', bars: ['bg-buy', 'bg-buy', 'bg-buy', 'bg-buy'] },
   { id: 'asks', label: 'market.asks', bars: ['bg-sell', 'bg-sell', 'bg-sell', 'bg-sell'] },
 ]
+// --- Order book size column: each level's own size, or the running total
+// from the best price out to it (what a limit order there would take).
+// Remembered on this device; a convenience only, so storage failures are ignored.
+const BOOK_CUMULATIVE_KEY = 'hlBookCumulative'
+let savedCumulative = false
+try { savedCumulative = localStorage.getItem(BOOK_CUMULATIVE_KEY) === '1' } catch {}
+const bookCumulative = ref(savedCumulative)
+watch(bookCumulative, (on) => {
+  try {
+    if (on) localStorage.setItem(BOOK_CUMULATIVE_KEY, '1')
+    else localStorage.removeItem(BOOK_CUMULATIVE_KEY)
+  } catch {}
+})
 // --- Order book price grouping ---
 // Steps are powers of ten above the market's own tick, so they follow the
-// price: 0.00001 / 0.0001 / 0.001 for a market trading around 0.05. `exp` is
-// the step's exponent; null is the book as the exchange lists it.
+// price: 0.00001 / 0.0001 / 0.001 for a market trading around 0.05 — plus
+// 0.01 and 0.1 wherever they are coarser than the tick. `exp` is the step's
+// exponent; null is the book as the exchange lists it.
 const groupExp = ref(null)
 // Remembered per market on this device (a step only means something at that
 // market's price) — a convenience only, so storage failures are ignored.
@@ -561,10 +587,12 @@ const priceExp = computed(() => (book.mid.value > 0 ? Math.floor(Math.log10(book
 const tickExp = computed(() =>
   priceExp.value == null ? null : Math.max(priceExp.value - 4, (market.value?.baseSzDecimals ?? 0) - 8)
 )
+const FIXED_GROUP_EXPS = [-2, -1] // 0.01, 0.1
 const stepLabel = (exp) => (exp < 0 ? (10 ** exp).toFixed(-exp) : String(10 ** exp))
 const groupOptions = computed(() => {
   if (tickExp.value == null) return []
-  const steps = [3, 2, 1].map((back) => priceExp.value - back).filter((exp) => exp > tickExp.value)
+  const relative = [3, 2, 1].map((back) => priceExp.value - back)
+  const steps = [...new Set([...relative, ...FIXED_GROUP_EXPS])].filter((exp) => exp > tickExp.value).sort((a, b) => a - b)
   return [{ exp: null, label: stepLabel(tickExp.value) }, ...steps.map((exp) => ({ exp, label: stepLabel(exp) }))]
 })
 // Back to ungrouped if the price moved so far that the chosen step is gone.
@@ -575,19 +603,23 @@ const activeGroupExp = computed(() =>
 // its own feed, already aggregated to the step's precision. It is for
 // display only: `book` stays at full precision for the mid and for pricing
 // orders, and this second connection exists only while a step is chosen.
-const groupSigFigs = computed(() => (activeGroupExp.value == null ? null : priceExp.value - activeGroupExp.value + 1))
+// The exchange aggregates to 2 significant figures at the coarsest; a step
+// coarser than that (0.1 on a 0.05 market) is merged further here.
+const MIN_SIG_FIGS = 2
+const groupSigFigs = computed(() =>
+  activeGroupExp.value == null ? null : Math.max(MIN_SIG_FIGS, priceExp.value - activeGroupExp.value + 1)
+)
 const groupCoin = computed(() => (activeGroupExp.value == null ? null : coin.value))
 const groupedBook = useHyperliquidOrderBook(groupCoin, {
-  levels: BOOK_LEVELS_SINGLE,
+  levels: BOOK_LEVELS,
   nSigFigs: groupSigFigs,
   stepExp: activeGroupExp,
 })
 const shownBook = computed(() => (activeGroupExp.value == null ? book : groupedBook))
 
-const shownLevelCount = computed(() => (bookView.value === 'both' ? BOOK_LEVELS_BOTH : BOOK_LEVELS_SINGLE))
-const shownBids = computed(() => shownBook.value.bids.value.slice(0, shownLevelCount.value))
-// Reversed so the best ask sits nearest the mid price.
-const shownAsks = computed(() => shownBook.value.asks.value.slice(0, shownLevelCount.value).reverse())
+const shownBids = computed(() => shownBook.value.bids.value)
+// Best first: the column-reversed list puts it at the bottom, nearest the mid.
+const shownAsks = computed(() => shownBook.value.asks.value)
 
 // Over every level held (not just the rows on screen), so switching the
 // side filter doesn't change it. Grouped, the same rows reach further out.
@@ -601,7 +633,7 @@ const bookRatio = computed(() => {
 
 const maxDepth = computed(() => {
   const bidsMax = bookView.value === 'asks' ? 0 : Number(shownBids.value[shownBids.value.length - 1]?.total ?? 0)
-  const asksMax = bookView.value === 'bids' ? 0 : Number(shownAsks.value[0]?.total ?? 0)
+  const asksMax = bookView.value === 'bids' ? 0 : Number(shownAsks.value[shownAsks.value.length - 1]?.total ?? 0)
   return Math.max(bidsMax, asksMax) || 1
 })
 

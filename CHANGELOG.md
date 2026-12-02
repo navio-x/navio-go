@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.12-alpha
+
+### Added
+- Advanced trading: a **Σ** toggle under the order book switches the amount column from each price's own amount to the **running total** from the best price out to that row — what a limit order at that price would take right away. It follows the chosen price grouping and is remembered on the device
+- Order book price grouping now also offers **0.01** and **0.1**, on markets whose tick is finer than that (NAV/USDC). The exchange aggregates to 0.001 at the coarsest there, so the coarser steps are merged in the app
+
+### Changed
+- The order book shows **every level** Hyperliquid sends (about 20 a side) instead of 5 + 5, scrolling within the height of the order panel; the asks start scrolled down to the best ask next to the mid. The depth bars are scaled to the whole book shown
+- **Trade history shows all your fills** for the market — up to the 2000 most recent the exchange returns for an account — instead of the last 30
+
+### Known limitations
+- Not tried on screen yet; checked with the test suite and a build
+
 ## 0.1.11-alpha
 
 ### Changed

@@ -893,6 +893,7 @@
     "bookBoth": "Compras y ventas",
     "bookGrouping": "Agrupación de precios",
     "bookRatio": "Relación compra / venta",
+    "bookCumulative": "Total acumulado hasta cada precio",
     "sizePercent": "Porcentaje del saldo disponible",
     "chart": "Gráfico de precios",
     "noChartData": "Aún no hay datos de precio para este intervalo.",

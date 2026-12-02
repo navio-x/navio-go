@@ -893,6 +893,7 @@
     "bookBoth": "Alış ve satış",
     "bookGrouping": "Fiyat gruplama",
     "bookRatio": "Alış / satış oranı",
+    "bookCumulative": "Her fiyata kadar kümülatif toplam",
     "sizePercent": "Kullanılabilir bakiyenin oranı",
     "chart": "Fiyat grafiği",
     "noChartData": "Bu aralık için henüz fiyat verisi yok.",

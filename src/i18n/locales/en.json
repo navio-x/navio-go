@@ -893,6 +893,7 @@
     "bookBoth": "Bids and asks",
     "bookGrouping": "Price grouping",
     "bookRatio": "Buy / sell ratio",
+    "bookCumulative": "Cumulative total up to each price",
     "sizePercent": "Share of available balance",
     "chart": "Price chart",
     "noChartData": "No price data for this interval yet.",

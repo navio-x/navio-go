@@ -5,7 +5,9 @@ import { subscribeUserStream } from "@/lib/hyperliquid/userStream";
 
 // REST cadence while the socket is down; up, the stream pushes every fill.
 const FALLBACK_POLL_MS = 30_000;
-const MAX_ROWS = 30;
+// userFills itself returns at most the user's 2000 most recent fills (every
+// market together), so this keeps everything the exchange hands out.
+const MAX_ROWS = 2000;
 
 /**
  * Merges a userFills push into the list: a snapshot replaces it, a live
@@ -22,8 +24,8 @@ export function mergeFills(fills, incoming, isSnapshot, coin) {
 }
 
 /**
- * Recent fills for `address`, filtered to `coin` (both Ref<string|null>) and
- * capped to the most recent MAX_ROWS — userFills returns every market's
+ * Fills for `address`, filtered to `coin` (both Ref<string|null>) — all the
+ * exchange returns (see MAX_ROWS). userFills returns every market's
  * history for the user, this narrows it to what this screen cares about.
  * REST gives the first rows; the user's websocket stream
  * (lib/hyperliquid/userStream.js) then sends a snapshot and each new fill as
