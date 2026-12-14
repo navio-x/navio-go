@@ -1131,7 +1131,13 @@
       }
     },
     "liveMidHint": "Live mid price, one candle a second, built on this device since the chart opened.",
-    "venueSpot": "Hyperliquid Spot"
+    "venueSpot": "Hyperliquid Spot",
+    "amountUnitToggle": "Enter amount as size or total",
+    "youGet": "You get",
+    "youSell": "You sell",
+    "avgPrice": "Avg. price",
+    "restsAtLimit": "{amount} {symbol} waits in the book at your price",
+    "notFillable": "{amount} {symbol} cannot fill within slippage or the visible book"
   },
   "bridge": {
     "deposit": {
@@ -1502,7 +1508,10 @@
     "backupBannerTitle": "Back up your wallet",
     "backupBannerDesc": "Write down the recovery phrase and verify it. Without it, a lost device means lost funds.",
     "rootWarningTitle": "This device appears to be rooted",
-    "rootWarningDesc": "Apps with root access can read this wallet's storage and memory. Keep only small amounts here, or use another device."
+    "rootWarningDesc": "Apps with root access can read this wallet's storage and memory. Keep only small amounts here, or use another device.",
+    "displayCurrency": "Show total in",
+    "currencyFiat": "Fiat",
+    "currencyCrypto": "Crypto"
   },
   "hlAsset": {
     "balanceOnHyperliquid": "Balance on Hyperliquid",

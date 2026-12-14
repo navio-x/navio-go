@@ -1131,7 +1131,13 @@
       }
     },
     "liveMidHint": "Canlı orta fiyat; saniyede bir mum, grafik açıldığından beri bu cihazda oluşturulur.",
-    "venueSpot": "Hyperliquid Spot"
+    "venueSpot": "Hyperliquid Spot",
+    "amountUnitToggle": "Miktarı adet ya da toplam olarak gir",
+    "youGet": "Alacağın",
+    "youSell": "Satacağın",
+    "avgPrice": "Ort. fiyat",
+    "restsAtLimit": "{amount} {symbol} senin fiyatından defterde bekler",
+    "notFillable": "{amount} {symbol} kayma payı ya da görünen defter içinde dolmaz"
   },
   "bridge": {
     "deposit": {
@@ -1502,7 +1508,10 @@
     "backupBannerTitle": "Cüzdanınızı yedekleyin",
     "backupBannerDesc": "Kurtarma cümlesini yazın ve doğrulayın. O olmadan kaybolan cihaz, kaybolan para demektir.",
     "rootWarningTitle": "Bu cihaz root'lanmış görünüyor",
-    "rootWarningDesc": "Root erişimi olan uygulamalar bu cüzdanın depolamasını ve belleğini okuyabilir. Burada yalnızca küçük tutarlar tutun ya da başka bir cihaz kullanın."
+    "rootWarningDesc": "Root erişimi olan uygulamalar bu cüzdanın depolamasını ve belleğini okuyabilir. Burada yalnızca küçük tutarlar tutun ya da başka bir cihaz kullanın.",
+    "displayCurrency": "Toplamı göster",
+    "currencyFiat": "İtibari",
+    "currencyCrypto": "Kripto"
   },
   "hlAsset": {
     "balanceOnHyperliquid": "Hyperliquid bakiyesi",

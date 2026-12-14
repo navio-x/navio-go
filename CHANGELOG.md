@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.14-alpha
+
+### Added
+- Home: a **currency chip beside the total balance** picks what the total is shown in — any of the fiat currencies (USD, EUR, TRY, …) or a coin the whole portfolio is counted in (**NAV**, or **BTC** where Hyperliquid is available). Picking a fiat currency also sets the app currency (Settings → Fiat) and turns fiat values on; a coin choice is remembered on the device. The total is now shown in the chosen unit at zero too, instead of falling back to "0 NAV"
+- Advanced trading: the amount box switches between **size (NAV) and total (USDC)** with the unit button. Entered as a total, the order book is walked level by level to show **how much NAV it buys** (or how much must be sold to bring it in), the **average price** of what fills right away, how much would **wait in the book** at a limit price, and how much a market order **cannot fill** within its slippage or the levels the exchange sends. The order is placed with the size that comes out; the choice is remembered on the device
+- The total under a size is priced against the book too, so a market order shows what it would actually cost rather than its slippage-capped worst case; USDC totals are shown to the cent
+
+### Known limitations
+- The book walk sees only the ~20 levels a side Hyperliquid sends; deeper liquidity is not counted
+- Tried on screen in headless Chrome at phone size with simulated balances; not tried on a phone
+
 ## 0.1.13-alpha
 
 ### Added

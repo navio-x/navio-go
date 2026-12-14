@@ -1131,7 +1131,13 @@
       }
     },
     "liveMidHint": "Prix médian en direct, une bougie par seconde, construit sur cet appareil depuis l'ouverture du graphique.",
-    "venueSpot": "Hyperliquid Spot"
+    "venueSpot": "Hyperliquid Spot",
+    "amountUnitToggle": "Saisir une quantité ou un total",
+    "youGet": "Vous recevez",
+    "youSell": "Vous vendez",
+    "avgPrice": "Prix moyen",
+    "restsAtLimit": "{amount} {symbol} attend dans le carnet à votre prix",
+    "notFillable": "{amount} {symbol} ne peut pas être exécuté dans le slippage ou le carnet visible"
   },
   "bridge": {
     "deposit": {
@@ -1502,7 +1508,10 @@
     "backupBannerTitle": "Sauvegardez votre portefeuille",
     "backupBannerDesc": "Notez la phrase de récupération et vérifiez-la. Sans elle, un appareil perdu signifie des fonds perdus.",
     "rootWarningTitle": "Cet appareil semble rooté",
-    "rootWarningDesc": "Les applications disposant d'un accès root peuvent lire le stockage et la mémoire de ce portefeuille. N'y gardez que de petits montants, ou utilisez un autre appareil."
+    "rootWarningDesc": "Les applications disposant d'un accès root peuvent lire le stockage et la mémoire de ce portefeuille. N'y gardez que de petits montants, ou utilisez un autre appareil.",
+    "displayCurrency": "Afficher le total en",
+    "currencyFiat": "Fiat",
+    "currencyCrypto": "Crypto"
   },
   "hlAsset": {
     "balanceOnHyperliquid": "Solde sur Hyperliquid",

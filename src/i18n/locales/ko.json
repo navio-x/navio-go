@@ -1131,7 +1131,13 @@
       }
     },
     "liveMidHint": "실시간 중간가. 차트를 연 뒤 이 기기에서 1초마다 봉 하나를 만듭니다.",
-    "venueSpot": "Hyperliquid 현물"
+    "venueSpot": "Hyperliquid 현물",
+    "amountUnitToggle": "수량 또는 총액으로 입력",
+    "youGet": "받는 수량",
+    "youSell": "파는 수량",
+    "avgPrice": "평균 가격",
+    "restsAtLimit": "{amount} {symbol}은(는) 지정 가격으로 호가창에 대기합니다",
+    "notFillable": "{amount} {symbol}은(는) 슬리피지 또는 표시된 호가 내에서 체결되지 않습니다"
   },
   "bridge": {
     "deposit": {
@@ -1502,7 +1508,10 @@
     "backupBannerTitle": "지갑을 백업하세요",
     "backupBannerDesc": "복구 문구를 적어 두고 확인하세요. 문구가 없으면 기기를 잃는 순간 자금도 잃습니다.",
     "rootWarningTitle": "이 기기는 루팅된 것으로 보입니다",
-    "rootWarningDesc": "루트 권한이 있는 앱은 이 지갑의 저장소와 메모리를 읽을 수 있습니다. 소액만 보관하거나 다른 기기를 사용하세요."
+    "rootWarningDesc": "루트 권한이 있는 앱은 이 지갑의 저장소와 메모리를 읽을 수 있습니다. 소액만 보관하거나 다른 기기를 사용하세요.",
+    "displayCurrency": "총액 표시 통화",
+    "currencyFiat": "법정화폐",
+    "currencyCrypto": "암호화폐"
   },
   "hlAsset": {
     "balanceOnHyperliquid": "Hyperliquid 잔액",

@@ -75,7 +75,49 @@
       <!-- HOW MUCH DO I HAVE -->
       <section>
         <div class="flex items-center justify-between gap-2">
-          <div class="text-xs text-gray-500 dark:text-gray-400">{{ $t('home.totalBalance') }}</div>
+          <div class="relative flex items-center gap-1.5 min-w-0">
+            <span class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ $t('home.totalBalance') }}</span>
+            <!-- Quick pick of what the total is shown in -->
+            <button
+              @click="unitPickerOpen = !unitPickerOpen"
+              :aria-label="$t('home.displayCurrency')"
+              :aria-expanded="unitPickerOpen"
+              class="shrink-0 inline-flex items-center gap-0.5 pl-2 pr-1 py-0.5 rounded-md text-[11px] font-semibold transition-colors
+                     bg-gray-100/80 hover:bg-gray-200 text-gray-700
+                     dark:bg-gh-800/80 dark:hover:bg-gh-700 dark:text-gray-200"
+            >
+              {{ activeUnit }}
+              <ChevronDown class="w-3 h-3 transition-transform" :class="unitPickerOpen ? 'rotate-180' : ''" />
+            </button>
+            <template v-if="unitPickerOpen">
+              <div class="fixed inset-0 z-20" @click="unitPickerOpen = false" />
+              <div
+                role="listbox"
+                :aria-label="$t('home.displayCurrency')"
+                class="absolute left-0 top-full mt-1.5 z-30 w-64 rounded-2xl border border-gray-200 dark:border-gh-700
+                       bg-white dark:bg-gh-800 shadow-xl p-2 space-y-2"
+              >
+                <div v-for="group in unitGroups" :key="group.label">
+                  <p class="px-1 pb-1 text-[10px] font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500">{{ $t(group.label) }}</p>
+                  <div class="grid grid-cols-4 gap-1">
+                    <button
+                      v-for="opt in group.options"
+                      :key="opt"
+                      role="option"
+                      :aria-selected="opt === activeUnit"
+                      @click="pickUnit(opt)"
+                      class="py-1.5 rounded-lg text-xs font-semibold tabular-nums transition-colors"
+                      :class="opt === activeUnit
+                        ? 'bg-blue-600 text-white'
+                        : 'bg-gray-100 hover:bg-gray-200 text-gray-700 dark:bg-gh-700 dark:hover:bg-gh-600 dark:text-gray-200'"
+                    >
+                      {{ opt }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </template>
+          </div>
           <button
             @click="switchWallet"
             class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors
@@ -255,7 +297,8 @@
   import { hlEnabled } from "@/stores/network";
   import { wallpapers } from "@/assets/wallpapers";
   import { percent, walletHeight, chainTip, getNavioClient, logoutWallet, tokenBalances, nftBalances, refreshAssetBalances, walletBackedUp } from "@/stores/navio";
-  import { navPrice, startPricePolling, stopPricePolling } from "@/stores/navPrice";
+  import { navPrice, startPricePolling, stopPricePolling, FIAT_CURRENCIES } from "@/stores/navPrice";
+  import { useBackClose } from "@/composables/useBackClose";
   import { evmAddress } from "@/stores/evm";
   import { activeOperations } from "@/stores/operations";
   import { deriveEvmAddress } from "@/composables/useEvmAccount";
@@ -265,7 +308,7 @@
   import HlAssetsMarkets from '@/components/HlAssetsMarkets.vue'
   import TokenIcon from '@/components/TokenIcon.vue'
   import ProcessCard from '@/components/process/ProcessCard.vue'
-  import { ArrowLeftRight, ChevronRight, Coins, Image, Loader2, Plus, ShieldAlert, X } from 'lucide-vue-next'
+  import { ArrowLeftRight, ChevronDown, ChevronRight, Coins, Image, Loader2, Plus, ShieldAlert, X } from 'lucide-vue-next'
   import { checkDeviceIntegrity, rootWarningDismissed, dismissRootWarning } from '@/lib/deviceIntegrity'
 
   // Rooted Android device: shown once per install, until dismissed.
@@ -308,14 +351,56 @@
     return { backgroundImage: isDark.value ? wp.dark : wp.light, backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' }
   })
 
+  // --- What the total is shown in: a fiat currency, or a coin the whole
+  // portfolio is counted in. Picking a fiat one also sets the app's
+  // currency (Settings → Fiat) and turns fiat values on.
+  const CRYPTO_UNITS = ['NAV', 'BTC']
+  const unitPickerOpen = ref(false)
+  useBackClose(unitPickerOpen, () => { unitPickerOpen.value = false })
+  // USD price of each coin unit; BTC needs the exchange, so without it
+  // (dexMode off / not mainnet) only NAV is offered.
+  const unitUsd = computed(() => ({
+    NAV: portfolio.navUsd.value,
+    BTC: portfolio.hl.balances.value.find((b) => b.symbol === 'BTC')?.priceUsd ?? null,
+  }))
+  const cryptoUnits = computed(() => CRYPTO_UNITS.filter((u) => u === 'NAV' || hlEnabled.value))
+  const unitGroups = computed(() => [
+    { label: 'home.currencyFiat', options: FIAT_CURRENCIES.map((c) => c.value) },
+    { label: 'home.currencyCrypto', options: cryptoUnits.value },
+  ])
+  const activeUnit = computed(() => {
+    if (cryptoUnits.value.includes(settings.totalUnit)) return settings.totalUnit
+    return settings.showFiatValue ? settings.currency : 'NAV'
+  })
+  function pickUnit(unit) {
+    if (CRYPTO_UNITS.includes(unit)) {
+      settings.totalUnit = unit
+    } else {
+      settings.totalUnit = 'fiat'
+      settings.currency = unit
+      settings.showFiatValue = true
+    }
+    unitPickerOpen.value = false
+  }
+
   // One number for everything the user owns. With fiat values on (and every
-  // held asset priced) that is the total in their currency; otherwise it is
-  // the NAV total, which is all a wallet without other assets has anyway.
+  // held asset priced) that is the total in their currency; with a coin
+  // picked, the whole total counted in that coin; otherwise it is the NAV
+  // total, which is all a wallet without other assets has anyway.
   const hero = computed(() => {
     const nav = portfolio.nav.value.total
     const navLabel = `${formatAmount(nav, 8)} NAV`
     const fiat = settings.showFiatValue ? formatFiatFromUsd(portfolio.totalUsd.value) : null
-    if (fiat && (nav > 0 || portfolio.totalUsd.value > 0)) {
+    const coin = activeUnit.value
+    if (CRYPTO_UNITS.includes(coin)) {
+      const total = portfolio.totalUsd.value
+      const px = unitUsd.value[coin]
+      if (total != null && px > 0) {
+        return { value: formatAmount(total / px, 8), unit: coin, sub: fiat ?? '' }
+      }
+      return { value: formatAmount(nav, 8), unit: 'NAV', sub: coin === 'NAV' ? fiat ?? '' : '' }
+    }
+    if (fiat) {
       const onlyNav = portfolio.assets.value.every((a) => a.symbol === 'NAV' || !(a.amount > 0))
       return { value: fiat, unit: '', sub: onlyNav ? navLabel : '' }
     }

@@ -26,6 +26,10 @@ const getInitialLanguage = () => {
 export const settings = reactive({
   language:        getInitialLanguage(),
   currency:        localStorage.getItem('currency')        || 'USD',
+  // What the home screen's total is shown in: 'fiat' (the currency above)
+  // or a coin the whole portfolio is counted in ('NAV', 'BTC'). Picked from
+  // the chip beside the total.
+  totalUnit:       ['NAV', 'BTC'].includes(localStorage.getItem('totalUnit')) ? localStorage.getItem('totalUnit') : 'fiat',
   theme:           localStorage.getItem('theme')           || 'device',
   wallpaper:       localStorage.getItem('wallpaper')       || 'default',
   showBlockNumber: localStorage.getItem('showBlockNumber') !== 'false',
@@ -154,6 +158,10 @@ watch(() => settings.language, (val) => {
 
 watch(() => settings.currency, (val) => {
   localStorage.setItem('currency', val)
+})
+
+watch(() => settings.totalUnit, (val) => {
+  localStorage.setItem('totalUnit', val)
 })
 
 watch(() => settings.wallpaper, (val) => {

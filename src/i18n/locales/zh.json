@@ -1131,7 +1131,13 @@
       }
     },
     "liveMidHint": "实时中间价，每秒一根K线，自图表打开起在本设备生成。",
-    "venueSpot": "Hyperliquid 现货"
+    "venueSpot": "Hyperliquid 现货",
+    "amountUnitToggle": "按数量或总额输入",
+    "youGet": "可得",
+    "youSell": "卖出",
+    "avgPrice": "均价",
+    "restsAtLimit": "{amount} {symbol} 将以你的价格挂在订单簿中",
+    "notFillable": "{amount} {symbol} 在滑点或可见订单簿内无法成交"
   },
   "bridge": {
     "deposit": {
@@ -1502,7 +1508,10 @@
     "backupBannerTitle": "备份您的钱包",
     "backupBannerDesc": "抄写恢复短语并验证。没有它，丢失设备就意味着丢失资金。",
     "rootWarningTitle": "此设备似乎已 root",
-    "rootWarningDesc": "拥有 root 权限的应用可以读取此钱包的存储和内存。请只在此存放小额资金，或改用其他设备。"
+    "rootWarningDesc": "拥有 root 权限的应用可以读取此钱包的存储和内存。请只在此存放小额资金，或改用其他设备。",
+    "displayCurrency": "总额显示单位",
+    "currencyFiat": "法币",
+    "currencyCrypto": "加密货币"
   },
   "hlAsset": {
     "balanceOnHyperliquid": "Hyperliquid 上的余额",

@@ -135,12 +135,32 @@
             </p>
           </div>
 
+          <!-- Amount: in the base token (size), or in the quote token
+               (total) — then the size is whatever that buys from the book. -->
           <div class="rounded-lg bg-gray-50 dark:bg-gh-700 px-2.5 py-2">
-            <div class="flex items-center justify-between text-[10px] text-gray-400 dark:text-gray-500">
-              <span>{{ $t('market.sizeLabel') }}</span>
-              <span>{{ market.baseSymbol }}</span>
+            <div class="flex items-center justify-between gap-1 text-[10px] text-gray-400 dark:text-gray-500">
+              <span class="truncate">{{ amountByQuote ? $t('market.total') : $t('market.sizeLabel') }}</span>
+              <button
+                @click="toggleAmountUnit"
+                :title="$t('market.amountUnitToggle')"
+                :aria-label="$t('market.amountUnitToggle')"
+                class="shrink-0 -my-0.5 -mr-1 px-1 py-0.5 rounded inline-flex items-center gap-0.5 font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30"
+              >
+                {{ amountByQuote ? market.quoteSymbol : market.baseSymbol }}
+                <ArrowDownUp class="w-3 h-3" />
+              </button>
             </div>
             <input
+              v-if="amountByQuote"
+              v-model="quoteInput"
+              type="number"
+              min="0"
+              step="any"
+              placeholder="0.00"
+              class="w-full bg-transparent text-sm font-semibold tabular-nums text-gray-900 dark:text-white outline-none"
+            />
+            <input
+              v-else
               v-model="sizeInput"
               type="number"
               min="0"
@@ -187,13 +207,36 @@
           </div>
 
           <div class="flex items-center justify-between gap-1 text-[10px] text-gray-400 dark:text-gray-500">
-            <span class="truncate">{{ $t('market.available') }}: {{ formatSize(maxSize) }} {{ market.baseSymbol }}</span>
+            <span v-if="amountByQuote && orderSide === 'buy'" class="truncate">{{ $t('market.available') }}: {{ formatQuote(quoteAvailable) }} {{ market.quoteSymbol }}</span>
+            <span v-else class="truncate">{{ $t('market.available') }}: {{ formatSize(maxSize) }} {{ market.baseSymbol }}</span>
             <span class="shrink-0 tabular-nums">{{ sizePct }}%</span>
           </div>
 
-          <div v-if="estimatedTotal != null" class="flex justify-between gap-1 text-[11px] text-gray-500 dark:text-gray-400">
-            <span>{{ $t('market.total') }}</span>
-            <span class="font-medium text-gray-700 dark:text-gray-300 truncate">≈ {{ formatPrice(estimatedTotal) }} {{ market.quoteSymbol }}</span>
+          <!-- What the amount comes to against the book: the size (or the
+               total), the average price of what fills right away, and the
+               part that waits at the limit price or does not fill at all. -->
+          <div v-if="orderEstimate" class="space-y-0.5 text-[11px] text-gray-500 dark:text-gray-400">
+            <div v-if="amountByQuote" class="flex justify-between gap-1">
+              <span>{{ orderSide === 'buy' ? $t('market.youGet') : $t('market.youSell') }}</span>
+              <span class="font-semibold text-gray-900 dark:text-white truncate">≈ {{ formatSize(orderSize) }} {{ market.baseSymbol }}</span>
+            </div>
+            <div v-else class="flex justify-between gap-1">
+              <span>{{ $t('market.total') }}</span>
+              <span class="font-medium text-gray-700 dark:text-gray-300 truncate">≈ {{ formatQuote(estimatedTotal) }} {{ market.quoteSymbol }}</span>
+            </div>
+            <div v-if="orderEstimate.now.avgPx != null" class="flex justify-between gap-1">
+              <span>{{ $t('market.avgPrice') }}</span>
+              <span class="tabular-nums truncate">{{ formatPrice(orderEstimate.now.avgPx) }}</span>
+            </div>
+            <p v-if="orderEstimate.resting > 0" class="leading-snug">
+              {{ $t('market.restsAtLimit', { amount: formatSize(floorSize(orderEstimate.resting) || 0), symbol: market.baseSymbol }) }}
+            </p>
+            <p v-if="orderEstimate.unfilled > 0" class="leading-snug text-amber-600 dark:text-amber-400">
+              {{ $t('market.notFillable', {
+                amount: amountByQuote ? formatQuote(orderEstimate.unfilled) : formatSize(orderEstimate.unfilled),
+                symbol: amountByQuote ? market.quoteSymbol : market.baseSymbol,
+              }) }}
+            </p>
           </div>
 
           <div
@@ -430,7 +473,7 @@
         <div class="rounded-xl bg-gray-50 dark:bg-gh-700 p-3 space-y-1.5 text-sm">
           <div class="flex justify-between">
             <span class="text-gray-400 dark:text-gray-500">{{ orderSide === 'buy' ? $t('market.buy') : $t('market.sell') }}</span>
-            <span class="font-semibold text-gray-800 dark:text-gray-100">{{ formatSize(sizeInput) }} {{ market.baseSymbol }}</span>
+            <span class="font-semibold text-gray-800 dark:text-gray-100">{{ formatSize(orderSize) }} {{ market.baseSymbol }}</span>
           </div>
           <div class="flex justify-between">
             <span class="text-gray-400 dark:text-gray-500">{{ $t('market.priceLabel') }}</span>
@@ -441,7 +484,7 @@
           </div>
           <div class="flex justify-between">
             <span class="text-gray-400 dark:text-gray-500">{{ $t('market.total') }}</span>
-            <span class="font-medium text-gray-700 dark:text-gray-300">≈ {{ estimatedTotal != null ? formatPrice(estimatedTotal) : '—' }} {{ market.quoteSymbol }}</span>
+            <span class="font-medium text-gray-700 dark:text-gray-300">≈ {{ estimatedTotal != null ? formatQuote(estimatedTotal) : '—' }} {{ market.quoteSymbol }}</span>
           </div>
         </div>
         <div class="flex gap-2">
@@ -493,7 +536,7 @@ import { useBackClose } from '@/composables/useBackClose'
 import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { ChevronLeft, Loader2, X, AlertTriangle, ChartCandlestick, Info } from 'lucide-vue-next'
+import { ChevronLeft, Loader2, X, AlertTriangle, ChartCandlestick, Info, ArrowDownUp } from 'lucide-vue-next'
 import { settings } from '@/stores/settings'
 import { evmAddress } from '@/stores/evm'
 import { deriveEvmAddress } from '@/composables/useEvmAccount'
@@ -505,6 +548,7 @@ import { useHyperliquidTrading } from '@/composables/useHyperliquidTrading'
 import { useHyperliquidSpotTickers } from '@/composables/useHyperliquidSpotTickers'
 import { useHyperliquidRecentTrades } from '@/composables/useHyperliquidRecentTrades'
 import { HL_SPOT_MARKETS } from '@/lib/hyperliquid/market'
+import { estimateOrder } from '@/lib/hyperliquid/bookFill'
 
 const route = useRoute()
 const router = useRouter()
@@ -670,6 +714,11 @@ function formatPrice(value) {
   return Number(value).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 6 })
 }
 
+// A quote-token amount (USDC): to the cent.
+function formatQuote(value) {
+  return Number(value).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+}
+
 function formatSize(value) {
   const num = Number(value)
   if (!Number.isFinite(num)) return value
@@ -700,6 +749,32 @@ const priceInput = ref('')
 const sizeInput = ref('')
 const showConfirm = ref(false)
 
+// The amount is typed in the base token (sizeInput) or, with amountByQuote,
+// in the quote token (quoteInput): "what does 5000 USDC buy". The order is
+// always placed by size, so in quote mode the size is derived from the book
+// (orderEstimate). Remembered on this device; storage failures are ignored.
+const AMOUNT_UNIT_KEY = 'hlAmountByQuote'
+let savedByQuote = false
+try { savedByQuote = localStorage.getItem(AMOUNT_UNIT_KEY) === '1' } catch {}
+const amountByQuote = ref(savedByQuote)
+const quoteInput = ref('')
+watch(amountByQuote, (on) => {
+  try {
+    if (on) localStorage.setItem(AMOUNT_UNIT_KEY, '1')
+    else localStorage.removeItem(AMOUNT_UNIT_KEY)
+  } catch {}
+})
+// Switching keeps the amount: the size becomes its total, and back.
+function toggleAmountUnit() {
+  if (amountByQuote.value) {
+    sizeInput.value = orderSize.value
+  } else {
+    const total = estimatedTotal.value
+    quoteInput.value = total != null ? floorQuote(total) : ''
+  }
+  amountByQuote.value = !amountByQuote.value
+}
+
 // Hyperliquid has no separate "market order" action — it's an IOC limit
 // order priced aggressively past the best opposing price so it fills like
 // one. Reuses the BSC swap card's own slippage setting (same concept: how
@@ -717,6 +792,45 @@ const effectivePrice = computed(() => {
   const p = Number(priceInput.value)
   return Number.isFinite(p) && p > 0 ? p : null
 })
+
+// The side of the book an order here takes from.
+const takingLevels = computed(() => (orderSide.value === 'buy' ? book.asks.value : book.bids.value))
+
+// The order against the full-precision book (never the grouped one): how
+// much fills now and at what average, what rests at a limit price, what a
+// market order could not fill within its slippage (or the levels known).
+const orderEstimate = computed(() => {
+  const limitPx = effectivePrice.value
+  if (!limitPx) return null
+  const amount = Number(amountByQuote.value ? quoteInput.value : sizeInput.value)
+  if (!Number.isFinite(amount) || amount <= 0) return null
+  return estimateOrder(takingLevels.value, amount, {
+    side: orderSide.value,
+    limitPx,
+    orderType: orderType.value,
+    byQuote: amountByQuote.value,
+  })
+})
+
+// The size that is placed, as a string at the market's lot size.
+const orderSize = computed(() => {
+  if (!amountByQuote.value) return sizeInput.value
+  return orderEstimate.value ? floorSize(orderEstimate.value.size) : ''
+})
+
+// The quote total for a size, priced the same way as orderEstimate.
+function totalForSize(size, limitPx = effectivePrice.value) {
+  if (!(size > 0) || !limitPx) return null
+  return estimateOrder(takingLevels.value, size, { side: orderSide.value, limitPx, orderType: 'limit' }).total
+}
+
+// Quote amounts (USDC) are typed and filled in to the cent, rounded down.
+function floorQuote(value) {
+  const floored = Math.floor(value * 100 + 1e-9) / 100
+  return floored > 0 ? String(floored) : ''
+}
+
+const quoteAvailable = computed(() => Number(quoteBalance.value?.available ?? 0))
 
 const maxSize = computed(() => {
   if (orderSide.value === 'sell') return baseBalance.value ? Number(baseBalance.value.available) : 0
@@ -737,7 +851,13 @@ function pickLevel(level, levelSide) {
   if (!takes) return
   const depth = Number(level.total)
   if (!(depth > 0)) return
-  sizeInput.value = floorSize(maxSize.value > 0 ? Math.min(depth, maxSize.value) : depth)
+  const size = floorSize(maxSize.value > 0 ? Math.min(depth, maxSize.value) : depth)
+  if (!amountByQuote.value) {
+    sizeInput.value = size
+    return
+  }
+  const total = totalForSize(Number(size), Number(level.px))
+  quoteInput.value = total != null ? floorQuote(total) : ''
 }
 
 // Slider: share of maxSize. Derived from sizeInput rather than stored, so
@@ -759,7 +879,13 @@ function floorSize(value) {
 
 const sizePct = computed({
   get() {
-    const size = Number(sizeInput.value)
+    // Buying by total: the share of the quote balance.
+    if (amountByQuote.value && orderSide.value === 'buy') {
+      const q = Number(quoteInput.value)
+      if (!(quoteAvailable.value > 0) || !Number.isFinite(q) || q <= 0) return 0
+      return Math.min(100, Math.round((q / quoteAvailable.value) * 100))
+    }
+    const size = Number(orderSize.value)
     if (!(maxSize.value > 0) || !Number.isFinite(size) || size <= 0) return 0
     return Math.min(100, Math.round((size / maxSize.value) * 100))
   },
@@ -769,22 +895,34 @@ const sizePct = computed({
     const stop = Math.abs(pct - sizePct.value) > 1
       ? SIZE_PCT_STOPS.find((s) => Math.abs(s - pct) <= SIZE_PCT_SNAP)
       : undefined
-    sizeInput.value = maxSize.value > 0 ? floorSize((maxSize.value * (stop ?? pct)) / 100) : ''
+    const share = (stop ?? pct) / 100
+    if (!amountByQuote.value) {
+      sizeInput.value = maxSize.value > 0 ? floorSize(maxSize.value * share) : ''
+    } else if (orderSide.value === 'buy') {
+      quoteInput.value = quoteAvailable.value > 0 ? floorQuote(quoteAvailable.value * share) : ''
+    } else {
+      // Selling by total: the share of the base balance, as what it brings in.
+      const total = maxSize.value > 0 ? totalForSize(Number(floorSize(maxSize.value * share))) : null
+      quoteInput.value = total != null ? floorQuote(total) : ''
+    }
   },
 })
 
+// Priced against the book, so a market order shows what it would actually
+// cost rather than its slippage-capped worst case; a part a market order
+// could not fill is counted at that cap.
 const estimatedTotal = computed(() => {
-  const price = effectivePrice.value
-  const size = Number(sizeInput.value)
-  if (!price || !Number.isFinite(size) || size <= 0) return null
-  return price * size
+  const est = orderEstimate.value
+  if (!est) return null
+  if (amountByQuote.value) return est.total
+  return est.total + (est.unfilled > 0 ? est.unfilled * effectivePrice.value : 0)
 })
 
 const canSubmit = computed(() => {
   if (!market.value || !evmAddress.value) return false
   if (trading.status.value === 'placing') return false
   if (!effectivePrice.value) return false
-  const size = Number(sizeInput.value)
+  const size = Number(orderSize.value)
   return Number.isFinite(size) && size > 0
 })
 
@@ -799,11 +937,12 @@ async function confirmSubmit() {
     market: market.value,
     side: orderSide.value,
     price: effectivePrice.value,
-    size: sizeInput.value,
+    size: orderSize.value,
     orderType: orderType.value,
   })
   if (trading.status.value === 'placed') {
     sizeInput.value = ''
+    quoteInput.value = ''
     priceInput.value = ''
     trading.reset()
     hl.refresh()

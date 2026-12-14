@@ -1131,7 +1131,13 @@
       }
     },
     "liveMidHint": "リアルタイムの仲値。チャートを開いてからこの端末で1秒ごとに1本生成しています。",
-    "venueSpot": "Hyperliquid 現物"
+    "venueSpot": "Hyperliquid 現物",
+    "amountUnitToggle": "数量または合計で入力",
+    "youGet": "受取数量",
+    "youSell": "売却数量",
+    "avgPrice": "平均価格",
+    "restsAtLimit": "{amount} {symbol} は指定価格で板に残ります",
+    "notFillable": "{amount} {symbol} はスリッページ内または表示中の板では約定できません"
   },
   "bridge": {
     "deposit": {
@@ -1502,7 +1508,10 @@
     "backupBannerTitle": "ウォレットをバックアップ",
     "backupBannerDesc": "リカバリーフレーズを書き留めて確認してください。これがないと、端末を失えば資金も失います。",
     "rootWarningTitle": "この端末は root 化されているようです",
-    "rootWarningDesc": "root 権限を持つアプリはこのウォレットのストレージとメモリを読み取れます。少額のみを保管するか、別の端末を使用してください。"
+    "rootWarningDesc": "root 権限を持つアプリはこのウォレットのストレージとメモリを読み取れます。少額のみを保管するか、別の端末を使用してください。",
+    "displayCurrency": "合計の表示通貨",
+    "currencyFiat": "法定通貨",
+    "currencyCrypto": "暗号資産"
   },
   "hlAsset": {
     "balanceOnHyperliquid": "Hyperliquid 上の残高",

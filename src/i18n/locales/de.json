@@ -1131,7 +1131,13 @@
       }
     },
     "liveMidHint": "Live-Mittelkurs, eine Kerze pro Sekunde, auf diesem Gerät seit dem Öffnen des Charts erstellt.",
-    "venueSpot": "Hyperliquid Spot"
+    "venueSpot": "Hyperliquid Spot",
+    "amountUnitToggle": "Betrag als Menge oder Gesamtwert eingeben",
+    "youGet": "Du erhältst",
+    "youSell": "Du verkaufst",
+    "avgPrice": "Ø-Preis",
+    "restsAtLimit": "{amount} {symbol} wartet zu deinem Preis im Orderbuch",
+    "notFillable": "{amount} {symbol} kann innerhalb der Slippage bzw. des sichtbaren Orderbuchs nicht ausgeführt werden"
   },
   "bridge": {
     "deposit": {
@@ -1502,7 +1508,10 @@
     "backupBannerTitle": "Sichere deine Wallet",
     "backupBannerDesc": "Schreib die Wiederherstellungsphrase auf und bestätige sie. Ohne sie bedeutet ein verlorenes Gerät verlorenes Guthaben.",
     "rootWarningTitle": "Dieses Gerät scheint gerootet zu sein",
-    "rootWarningDesc": "Apps mit Root-Zugriff können Speicher und Arbeitsspeicher dieser Wallet lesen. Bewahre hier nur kleine Beträge auf oder nutze ein anderes Gerät."
+    "rootWarningDesc": "Apps mit Root-Zugriff können Speicher und Arbeitsspeicher dieser Wallet lesen. Bewahre hier nur kleine Beträge auf oder nutze ein anderes Gerät.",
+    "displayCurrency": "Gesamt anzeigen in",
+    "currencyFiat": "Fiat",
+    "currencyCrypto": "Krypto"
   },
   "hlAsset": {
     "balanceOnHyperliquid": "Guthaben auf Hyperliquid",

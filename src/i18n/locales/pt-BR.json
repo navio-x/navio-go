@@ -1131,7 +1131,13 @@
       }
     },
     "liveMidHint": "Preço médio ao vivo, uma vela por segundo, gerado neste dispositivo desde a abertura do gráfico.",
-    "venueSpot": "Hyperliquid Spot"
+    "venueSpot": "Hyperliquid Spot",
+    "amountUnitToggle": "Informar quantidade ou total",
+    "youGet": "Você recebe",
+    "youSell": "Você vende",
+    "avgPrice": "Preço médio",
+    "restsAtLimit": "{amount} {symbol} aguarda no livro ao seu preço",
+    "notFillable": "{amount} {symbol} não pode ser executado dentro do slippage ou do livro visível"
   },
   "bridge": {
     "deposit": {
@@ -1502,7 +1508,10 @@
     "backupBannerTitle": "Faça backup da sua carteira",
     "backupBannerDesc": "Anote a frase de recuperação e verifique-a. Sem ela, perder o aparelho significa perder os fundos.",
     "rootWarningTitle": "Este aparelho parece ter root",
-    "rootWarningDesc": "Apps com acesso root podem ler o armazenamento e a memória desta carteira. Mantenha aqui apenas quantias pequenas ou use outro aparelho."
+    "rootWarningDesc": "Apps com acesso root podem ler o armazenamento e a memória desta carteira. Mantenha aqui apenas quantias pequenas ou use outro aparelho.",
+    "displayCurrency": "Mostrar total em",
+    "currencyFiat": "Fiat",
+    "currencyCrypto": "Cripto"
   },
   "hlAsset": {
     "balanceOnHyperliquid": "Saldo na Hyperliquid",
