@@ -86,6 +86,9 @@ import BottomNavbar from './components/BottomNavbar.vue'
 import ProcessTray from './components/process/ProcessTray.vue'
 import TxToasts from './components/TxToasts.vue'
 import PwaInstallPrompt from './components/PwaInstallPrompt.vue'
+import { evmAddress } from './stores/evm'
+import { startFillNotifier, onFillNotificationTap } from './lib/hyperliquid/fillNotifier'
+import i18n from './i18n'
 
 // "Install as PWA" is meaningless from inside an already-installed browser
 // extension (toolbar popup or approval window) — and its fixed bottom
@@ -111,6 +114,23 @@ const pipAutoRows = computed(() => {
   return onPrices ? settings.pipPairs.filter((p) => HL_SPOT_MARKETS[p]).length : 0
 })
 watch(pipAutoRows, (rows) => setPipAutoEnter(rows), { immediate: true })
+
+// A notification when a Hyperliquid order fills: listened for while the app
+// is open and unlocked, caught up on when it comes back (fillNotifier.js).
+const appActive = ref(true)
+const fillWatchAddress = computed(() =>
+  hlEnabled.value && !isLocked.value && appActive.value && !isExtension ? evmAddress.value || null : null
+)
+let stopFillNotifier = null
+watch(fillWatchAddress, (addr) => {
+  stopFillNotifier?.()
+  stopFillNotifier = addr
+    ? startFillNotifier(addr, {
+        t: (key, params) => i18n.global.t(key, params),
+        isVisible: () => appActive.value && document.visibilityState === 'visible',
+      })
+    : null
+}, { immediate: true })
 
 const showNavbar = computed(() => {
   return route.meta.showNavbar === true
@@ -181,6 +201,8 @@ function confirmExit() {
 const EXIT_ROUTES = ['/', '/welcome', '/wallet/home', '/wallet/balance']
 
 let backButtonListener = null
+let appStateListener = null
+let removeFillTap = null
 let stopAutoLock = null
 
 onMounted(async () => {
@@ -196,6 +218,9 @@ onMounted(async () => {
     lock: () => { lockWallet() },
     addAppStateListener: (cb) => CapApp.addListener('appStateChange', ({ isActive }) => cb(isActive)),
   })
+
+  appStateListener = await CapApp.addListener('appStateChange', ({ isActive }) => { appActive.value = isActive })
+  removeFillTap = await onFillNotificationTap((path) => router.push(path))
 
   backButtonListener = await CapApp.addListener('backButton', () => {
     if (showExitConfirm.value) {
@@ -214,6 +239,9 @@ onMounted(async () => {
 
 onUnmounted(() => {
   backButtonListener?.remove()
+  appStateListener?.remove()
+  removeFillTap?.()
+  stopFillNotifier?.()
   stopAutoLock?.()
 })
 </script>

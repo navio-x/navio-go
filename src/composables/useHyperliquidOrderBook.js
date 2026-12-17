@@ -79,8 +79,11 @@ async function resolveSizeDecimals(coinStr) {
  * levels into buckets of 10^stepExp, and `nSigFigs` (2–4) asks the exchange
  * for a book already aggregated to that precision — it only sends ~20 levels
  * a side, so a coarse step needs the coarser book to have any depth to show.
+ *
+ * `socket: false` keeps to REST polling every `pollMs`, for a book that only
+ * supplies far-away levels and need not move in real time.
  */
-export function useHyperliquidOrderBook(coin, { levels = 10, nSigFigs = null, stepExp = null } = {}) {
+export function useHyperliquidOrderBook(coin, { levels = 10, nSigFigs = null, stepExp = null, socket = true, pollMs = POLL_MS } = {}) {
   const bids = ref([]);
   const asks = ref([]);
   const mid = ref(null);
@@ -183,7 +186,7 @@ export function useHyperliquidOrderBook(coin, { levels = 10, nSigFigs = null, st
     fetchSnapshot();
     pollTimer = setInterval(() => {
       if (document.visibilityState === "visible") fetchSnapshot();
-    }, POLL_MS);
+    }, pollMs);
   }
 
   function stopPing() {
@@ -286,7 +289,7 @@ export function useHyperliquidOrderBook(coin, { levels = 10, nSigFigs = null, st
     sizeDecimals = await resolveSizeDecimals(c);
     if (unmounted || backgrounded || coin.value !== c) return; // coin/state moved on while resolving
     startPolling();
-    openSocket();
+    if (socket) openSocket();
   }
 
   function stop() {

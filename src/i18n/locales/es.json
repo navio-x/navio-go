@@ -894,6 +894,7 @@
     "bookGrouping": "Agrupación de precios",
     "bookRatio": "Relación compra / venta",
     "bookCumulative": "Total acumulado hasta cada precio",
+    "bookUnit": "Mostrar importes en NAV o USDC",
     "filledPercent": "{pct} % ejecutado",
     "filledAmount": "Ejecutado {filled} / {total}",
     "sizePercent": "Porcentaje del saldo disponible",
@@ -2237,5 +2238,10 @@
     },
     "stopConfirm": "¿Detener esta operación? Los pasos terminados se conservan: el NAV ya movido se queda donde está y se muestra en la página de NAV.",
     "setupOnlyDone": "Tu cuenta de trading está lista."
+  },
+  "notify": {
+    "orderFilledTitle": "Orden ejecutada",
+    "orderFilledBuy": "Orden de compra ejecutada: {amount} {base} ({pair})",
+    "orderFilledSell": "Orden de venta ejecutada: {amount} {base} ({pair})"
   }
 }

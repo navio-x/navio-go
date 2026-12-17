@@ -894,6 +894,7 @@
     "bookGrouping": "Price grouping",
     "bookRatio": "Buy / sell ratio",
     "bookCumulative": "Cumulative total up to each price",
+    "bookUnit": "Show amounts in NAV or USDC",
     "filledPercent": "{pct}% filled",
     "filledAmount": "Filled {filled} / {total}",
     "sizePercent": "Share of available balance",
@@ -2237,5 +2238,10 @@
     },
     "stopConfirm": "Stop this operation? Finished steps are kept: any NAV already moved stays where it is and is shown on the NAV page.",
     "setupOnlyDone": "Your trading account is ready."
+  },
+  "notify": {
+    "orderFilledTitle": "Order filled",
+    "orderFilledBuy": "Buy order filled: {amount} {base} ({pair})",
+    "orderFilledSell": "Sell order filled: {amount} {base} ({pair})"
   }
 }

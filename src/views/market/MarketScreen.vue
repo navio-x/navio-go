@@ -264,65 +264,8 @@
              and on the opposite side also the size up to it (pickLevel). -->
         <div class="relative min-w-0">
         <div class="absolute inset-0 flex flex-col">
-          <div class="pb-1 grid grid-cols-2 text-[10px] font-medium text-gray-400 dark:text-gray-500">
-            <span>{{ $t('market.price') }}</span>
-            <span class="text-right">{{ bookCumulative ? $t('market.total') : $t('market.size') }}</span>
-          </div>
-
-          <!-- Asks (red) — best ask nearest the mid. Column-reversed, so the
-               list starts scrolled to its bottom, next to the mid. -->
-          <div v-if="bookView !== 'bids'" class="flex-1 min-h-0 overflow-y-auto flex flex-col-reverse">
-            <p v-if="shownBook.asks.value.length === 0" class="py-3 text-[11px] text-gray-400 dark:text-gray-500 text-center">
-              {{ $t('market.noOrders') }}
-            </p>
-            <button
-              v-for="lvl in shownAsks"
-              :key="'ask-' + lvl.px"
-              @click="pickLevel(lvl, 'ask')"
-              class="shrink-0 relative w-full py-[3px] grid grid-cols-2 text-[11px] tabular-nums text-left"
-            >
-              <div class="absolute inset-y-0 right-0 bg-sell/15 dark:bg-sell/25" :style="{ width: depthPct(lvl) }" />
-              <span class="relative truncate text-sell">{{ formatPrice(lvl.px) }}</span>
-              <span class="relative truncate text-right text-gray-600 dark:text-gray-300">{{ formatSize(bookCumulative ? lvl.total : lvl.sz) }}</span>
-            </button>
-          </div>
-
-          <p class="shrink-0 my-1 py-1 text-base font-bold tabular-nums text-gray-900 dark:text-white truncate">{{ formatPrice(book.mid.value) }}</p>
-
-          <!-- Bids (green) — best bid nearest the mid -->
-          <div v-if="bookView !== 'asks'" class="flex-1 min-h-0 overflow-y-auto">
-            <p v-if="shownBook.bids.value.length === 0" class="py-3 text-[11px] text-gray-400 dark:text-gray-500 text-center">
-              {{ $t('market.noOrders') }}
-            </p>
-            <button
-              v-for="lvl in shownBids"
-              :key="'bid-' + lvl.px"
-              @click="pickLevel(lvl, 'bid')"
-              class="shrink-0 relative w-full py-[3px] grid grid-cols-2 text-[11px] tabular-nums text-left"
-            >
-              <div class="absolute inset-y-0 right-0 bg-buy/15 dark:bg-buy/25" :style="{ width: depthPct(lvl) }" />
-              <span class="relative truncate text-buy">{{ formatPrice(lvl.px) }}</span>
-              <span class="relative truncate text-right text-gray-600 dark:text-gray-300">{{ formatSize(bookCumulative ? lvl.total : lvl.sz) }}</span>
-            </button>
-          </div>
-
-          <!-- Buy vs sell: each side's share of the size resting in the book -->
-          <div
-            v-if="bookRatio"
-            class="shrink-0 pt-2 flex items-center gap-1.5 text-[10px] tabular-nums"
-            :title="$t('market.bookRatio')"
-            :aria-label="$t('market.bookRatio')"
-          >
-            <span class="text-buy">{{ bookRatio.buy.toFixed(2) }}%</span>
-            <div class="flex-1 min-w-0 flex gap-[2px] h-1">
-              <div class="rounded-full bg-buy" :style="{ width: bookRatio.buy + '%' }" />
-              <div class="flex-1 rounded-full bg-sell" />
-            </div>
-            <span class="text-sell">{{ bookRatio.sell.toFixed(2) }}%</span>
-          </div>
-
-          <!-- Price grouping, and which side(s) of the book to show -->
-          <div class="shrink-0 pt-2 flex items-center justify-end gap-1">
+          <!-- Price grouping, and size / running total -->
+          <div class="shrink-0 pb-2 flex items-center justify-end gap-1">
             <select
               v-if="groupOptions.length > 1"
               v-model="groupExp"
@@ -340,6 +283,74 @@
               class="w-6 h-6 rounded-md flex items-center justify-center text-[13px] font-semibold leading-none text-gray-700 dark:text-gray-200 transition-colors"
               :class="bookCumulative ? 'bg-gray-200 dark:bg-gh-600' : 'bg-gray-100 dark:bg-gh-700 opacity-60'"
             >Σ</button>
+          </div>
+
+          <div class="pb-1 grid grid-cols-2 text-[10px] font-medium text-gray-400 dark:text-gray-500">
+            <span>{{ $t('market.price') }}</span>
+            <span class="text-right truncate">{{ bookCumulative ? $t('market.total') : $t('market.size') }} ({{ bookUnitSymbol }})</span>
+          </div>
+
+          <!-- Asks (red) — best ask nearest the mid. Column-reversed, so the
+               list starts scrolled to its bottom, next to the mid. -->
+          <div v-if="bookView !== 'bids'" class="flex-1 min-h-0 overflow-y-auto flex flex-col-reverse">
+            <p v-if="shownBook.asks.value.length === 0" class="py-3 text-[11px] text-gray-400 dark:text-gray-500 text-center">
+              {{ $t('market.noOrders') }}
+            </p>
+            <button
+              v-for="lvl in bookAsks"
+              :key="'ask-' + lvl.px"
+              @click="pickLevel(lvl, 'ask')"
+              class="shrink-0 relative w-full py-[3px] grid grid-cols-2 text-[11px] tabular-nums text-left"
+            >
+              <div class="absolute inset-y-0 right-0 bg-sell/15 dark:bg-sell/25" :style="{ width: depthPct(lvl) }" />
+              <span class="relative truncate text-sell">{{ formatPrice(lvl.px) }}</span>
+              <span class="relative truncate text-right text-gray-600 dark:text-gray-300">{{ bookAmount(lvl) }}</span>
+            </button>
+          </div>
+
+          <p class="shrink-0 my-1 py-1 text-base font-bold tabular-nums text-gray-900 dark:text-white truncate">{{ formatPrice(book.mid.value) }}</p>
+
+          <!-- Bids (green) — best bid nearest the mid -->
+          <div v-if="bookView !== 'asks'" class="flex-1 min-h-0 overflow-y-auto">
+            <p v-if="shownBook.bids.value.length === 0" class="py-3 text-[11px] text-gray-400 dark:text-gray-500 text-center">
+              {{ $t('market.noOrders') }}
+            </p>
+            <button
+              v-for="lvl in bookBids"
+              :key="'bid-' + lvl.px"
+              @click="pickLevel(lvl, 'bid')"
+              class="shrink-0 relative w-full py-[3px] grid grid-cols-2 text-[11px] tabular-nums text-left"
+            >
+              <div class="absolute inset-y-0 right-0 bg-buy/15 dark:bg-buy/25" :style="{ width: depthPct(lvl) }" />
+              <span class="relative truncate text-buy">{{ formatPrice(lvl.px) }}</span>
+              <span class="relative truncate text-right text-gray-600 dark:text-gray-300">{{ bookAmount(lvl) }}</span>
+            </button>
+          </div>
+
+          <!-- Buy vs sell: each side's share of what rests in the book, in the book's unit -->
+          <div
+            v-if="bookRatio"
+            class="shrink-0 pt-2 flex items-center gap-1.5 text-[10px] tabular-nums"
+            :title="$t('market.bookRatio')"
+            :aria-label="$t('market.bookRatio')"
+          >
+            <span class="text-buy">{{ bookRatio.buy.toFixed(2) }}%</span>
+            <div class="flex-1 min-w-0 flex gap-[2px] h-1">
+              <div class="rounded-full bg-buy" :style="{ width: bookRatio.buy + '%' }" />
+              <div class="flex-1 rounded-full bg-sell" />
+            </div>
+            <span class="text-sell">{{ bookRatio.sell.toFixed(2) }}%</span>
+          </div>
+
+          <!-- The amount unit, and which side(s) of the book to show -->
+          <div class="shrink-0 pt-2 flex items-center justify-end gap-1">
+            <button
+              v-if="market"
+              @click="bookInQuote = !bookInQuote"
+              :title="$t('market.bookUnit')"
+              :aria-label="$t('market.bookUnit')"
+              class="mr-auto shrink-0 h-6 px-1 rounded-md flex items-center justify-center text-[10px] font-semibold leading-none bg-gray-200 dark:bg-gh-600 text-gray-700 dark:text-gray-200 transition-colors"
+            >{{ bookUnitSymbol }}</button>
             <button
               v-for="view in BOOK_VIEWS"
               :key="view.id"
@@ -548,7 +559,8 @@ import { useHyperliquidTrading } from '@/composables/useHyperliquidTrading'
 import { useHyperliquidSpotTickers } from '@/composables/useHyperliquidSpotTickers'
 import { useHyperliquidRecentTrades } from '@/composables/useHyperliquidRecentTrades'
 import { HL_SPOT_MARKETS } from '@/lib/hyperliquid/market'
-import { estimateOrder } from '@/lib/hyperliquid/bookFill'
+import { estimateOrder, extendLevels, maxBuySize } from '@/lib/hyperliquid/bookFill'
+import { ensureNotifyPermission } from '@/lib/hyperliquid/fillNotifier'
 
 const route = useRoute()
 const router = useRouter()
@@ -565,8 +577,8 @@ const marketNotFound = ref(false)
 const market = ref(null) // { coin, pairName, baseSymbol, quoteSymbol, baseSzDecimals }
 const coin = computed(() => market.value?.coin ?? null)
 
-// Order book rows: every level the exchange sends (up to ~20 a side); the
-// column scrolls when they don't fit.
+// Order book rows: every level the exchange sends (up to ~20 a side, and
+// further out from deepBooks below); the column scrolls when they don't fit.
 const BOOK_LEVELS = Infinity
 
 // The websocket connection lives only on this screen — closed automatically
@@ -629,6 +641,20 @@ watch(bookCumulative, (on) => {
     else localStorage.removeItem(BOOK_CUMULATIVE_KEY)
   } catch {}
 })
+// --- Order book amount unit: the base token (NAV), or what it is worth in
+// the quote token (USDC: price × size, summed when cumulative). The depth
+// bars and the buy/sell ratio follow the same unit. Remembered on this device.
+const BOOK_IN_QUOTE_KEY = 'hlBookInQuote'
+let savedInQuote = false
+try { savedInQuote = localStorage.getItem(BOOK_IN_QUOTE_KEY) === '1' } catch {}
+const bookInQuote = ref(savedInQuote)
+watch(bookInQuote, (on) => {
+  try {
+    if (on) localStorage.setItem(BOOK_IN_QUOTE_KEY, '1')
+    else localStorage.removeItem(BOOK_IN_QUOTE_KEY)
+  } catch {}
+})
+const bookUnitSymbol = computed(() => (bookInQuote.value ? market.value?.quoteSymbol : market.value?.baseSymbol) ?? '')
 // --- Order book price grouping ---
 // Steps are powers of ten above the market's own tick, so they follow the
 // price: 0.00001 / 0.0001 / 0.001 for a market trading around 0.05 — plus
@@ -685,28 +711,56 @@ const groupedBook = useHyperliquidOrderBook(groupCoin, {
 })
 const shownBook = computed(() => (activeGroupExp.value == null ? book : groupedBook))
 
-const shownBids = computed(() => shownBook.value.bids.value)
+// The exchange sends at most 20 levels a side whatever is asked for, so the
+// rest of the list comes from coarser books, which reach further: past the
+// last exact price the rows go on at 3 and then 2 significant figures (its
+// coarsest), each holding the size of all the orders in that price step.
+const DEEP_POLL_MS = 2_000
+const deepBooks = [3, 2].map((nSigFigs) =>
+  useHyperliquidOrderBook(coin, { levels: BOOK_LEVELS, nSigFigs, socket: false, pollMs: DEEP_POLL_MS })
+)
+const toTheEnd = (b, key, side) => deepBooks.reduce((acc, deep) => extendLevels(acc, deep[key].value, side), b[key].value)
+
+const shownBids = computed(() => toTheEnd(shownBook.value, 'bids', 'sell'))
 // Best first: the column-reversed list puts it at the bottom, nearest the mid.
-const shownAsks = computed(() => shownBook.value.asks.value)
+const shownAsks = computed(() => toTheEnd(shownBook.value, 'asks', 'buy'))
+
+// Each level with its worth in the quote token: `qsz` its own, `qtotal` the
+// running sum from the best price (display only; orders use takingLevels).
+function withQuote(levels) {
+  let run = 0
+  return levels.map((lvl) => {
+    const qsz = Number(lvl.px) * Number(lvl.sz)
+    run += qsz
+    return { ...lvl, qsz, qtotal: run }
+  })
+}
+const bookBids = computed(() => withQuote(shownBids.value))
+const bookAsks = computed(() => withQuote(shownAsks.value))
+// The depth a row's bar and the side ratio are measured in.
+const depthOf = (lvl) => Number(bookInQuote.value ? lvl?.qtotal : lvl?.total) || 0
+function bookAmount(lvl) {
+  if (bookInQuote.value) return formatQuote(bookCumulative.value ? lvl.qtotal : lvl.qsz)
+  return formatSize(bookCumulative.value ? lvl.total : lvl.sz)
+}
 
 // Over every level held (not just the rows on screen), so switching the
 // side filter doesn't change it. Grouped, the same rows reach further out.
 const bookRatio = computed(() => {
-  const { bids, asks } = shownBook.value
-  const buy = Number(bids.value[bids.value.length - 1]?.total ?? 0)
-  const sell = Number(asks.value[asks.value.length - 1]?.total ?? 0)
+  const buy = depthOf(bookBids.value[bookBids.value.length - 1])
+  const sell = depthOf(bookAsks.value[bookAsks.value.length - 1])
   if (!(buy + sell > 0)) return null
   return { buy: (buy / (buy + sell)) * 100, sell: (sell / (buy + sell)) * 100 }
 })
 
 const maxDepth = computed(() => {
-  const bidsMax = bookView.value === 'asks' ? 0 : Number(shownBids.value[shownBids.value.length - 1]?.total ?? 0)
-  const asksMax = bookView.value === 'bids' ? 0 : Number(shownAsks.value[shownAsks.value.length - 1]?.total ?? 0)
+  const bidsMax = bookView.value === 'asks' ? 0 : depthOf(bookBids.value[bookBids.value.length - 1])
+  const asksMax = bookView.value === 'bids' ? 0 : depthOf(bookAsks.value[bookAsks.value.length - 1])
   return Math.max(bidsMax, asksMax) || 1
 })
 
 function depthPct(level) {
-  return `${Math.min(100, (Number(level.total) / maxDepth.value) * 100)}%`
+  return `${Math.min(100, (depthOf(level) / maxDepth.value) * 100)}%`
 }
 
 function formatPrice(value) {
@@ -793,10 +847,16 @@ const effectivePrice = computed(() => {
   return Number.isFinite(p) && p > 0 ? p : null
 })
 
-// The side of the book an order here takes from.
-const takingLevels = computed(() => (orderSide.value === 'buy' ? book.asks.value : book.bids.value))
+// The side of the book an order here takes from: the full-precision levels,
+// continued with the deeper rows on screen (those can be tapped too, and
+// reach past the ~20 levels known exactly).
+const takingLevels = computed(() =>
+  orderSide.value === 'buy'
+    ? extendLevels(book.asks.value, shownAsks.value, 'buy')
+    : extendLevels(book.bids.value, shownBids.value, 'sell')
+)
 
-// The order against the full-precision book (never the grouped one): how
+// The order against the book (takingLevels): how
 // much fills now and at what average, what rests at a limit price, what a
 // market order could not fill within its slippage (or the levels known).
 const orderEstimate = computed(() => {
@@ -836,14 +896,18 @@ const maxSize = computed(() => {
   if (orderSide.value === 'sell') return baseBalance.value ? Number(baseBalance.value.available) : 0
   const price = effectivePrice.value
   if (!price || !quoteBalance.value) return 0
-  return Number(quoteBalance.value.available) / price
+  // A market order's price is only its slippage cap; sized at the cap, the
+  // balance covers it even if the book moves.
+  if (orderType.value === 'market') return quoteAvailable.value / price
+  return maxBuySize(takingLevels.value, quoteAvailable.value, price)
 })
 
 // Tapping a level on the opposite side (an ask while buying, a bid while
 // selling) also fills the size: a limit order at that price takes every level
 // up to it, so the cumulative size is what fills right away — capped at what
-// the balance covers (once a balance is known). A level on our own side would just rest in the book,
-// so there the size is left as typed.
+// the balance covers (once a balance is known), so past the level where the
+// money runs out the amount stays the same. A level on our own side would
+// just rest in the book, so there the size is left as typed.
 function pickLevel(level, levelSide) {
   orderType.value = 'limit'
   priceInput.value = String(level.px)
@@ -941,6 +1005,9 @@ async function confirmSubmit() {
     orderType: orderType.value,
   })
   if (trading.status.value === 'placed') {
+    // A resting order may fill later: ask now (while the user is acting)
+    // for leave to say so — see lib/hyperliquid/fillNotifier.js.
+    if (orderType.value === 'limit') ensureNotifyPermission()
     sizeInput.value = ''
     quoteInput.value = ''
     priceInput.value = ''

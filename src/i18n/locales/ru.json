@@ -894,6 +894,7 @@
     "bookGrouping": "Группировка цен",
     "bookRatio": "Соотношение покупки и продажи",
     "bookCumulative": "Накопленный итог до каждой цены",
+    "bookUnit": "Показывать суммы в NAV или USDC",
     "filledPercent": "Исполнено {pct}%",
     "filledAmount": "Исполнено {filled} / {total}",
     "sizePercent": "Доля доступного баланса",
@@ -2237,5 +2238,10 @@
     },
     "stopConfirm": "Остановить эту операцию? Завершённые шаги сохраняются: уже переведённые NAV остаются на месте и показаны на странице NAV.",
     "setupOnlyDone": "Ваш торговый счёт готов."
+  },
+  "notify": {
+    "orderFilledTitle": "Ордер исполнен",
+    "orderFilledBuy": "Ордер на покупку исполнен: {amount} {base} ({pair})",
+    "orderFilledSell": "Ордер на продажу исполнен: {amount} {base} ({pair})"
   }
 }

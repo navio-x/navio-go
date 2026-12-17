@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { fillForQuote, fillForBase, estimateOrder } from "../bookFill.js";
+import { fillForQuote, fillForBase, estimateOrder, extendLevels, maxBuySize } from "../bookFill.js";
 
 // Asks best (lowest) first; bids best (highest) first.
 const asks = [
@@ -81,5 +81,49 @@ describe("estimateOrder", () => {
     expect(e.now.base).toBeCloseTo(90000, 6);
     expect(e.resting).toBeCloseTo(10000, 6);
     expect(e.total).toBeCloseTo(4000 + 500, 6);
+  });
+});
+
+describe("maxBuySize", () => {
+  it("never shrinks while the limit climbs through the asks", () => {
+    // 3000 USDC: all of 0.04, then 1000 USDC at 0.05; 0.08 is out of reach.
+    const depth = [50000, 90000, 115000];
+    const picked = asks.map((a, i) => Math.min(depth[i], maxBuySize(asks, 3000, Number(a.px))));
+    expect(picked[0]).toBeCloseTo(50000, 6);
+    expect(picked[1]).toBeCloseTo(70000, 6);
+    expect(picked[2]).toBeCloseTo(70000, 6);
+    expect(fillForBase(asks, picked[2], { side: "buy", limitPx: 0.08 }).quote).toBeCloseTo(3000, 6);
+  });
+
+  it("buys at the limit price when no ask is reached", () => {
+    expect(maxBuySize(asks, 300, 0.03)).toBeCloseTo(10000, 6);
+  });
+
+  it("is nothing without money or a price", () => {
+    expect(maxBuySize(asks, 0, 0.05)).toBe(0);
+    expect(maxBuySize(asks, 100, null)).toBe(0);
+  });
+});
+
+describe("extendLevels", () => {
+  it("adds only the size past the known asks", () => {
+    const known = [
+      { px: "0.041", sz: "10", total: "10" },
+      { px: "0.052", sz: "20", total: "30" },
+    ];
+    const coarse = [
+      { px: "0.05", sz: "10", total: "10" },
+      { px: "0.06", sz: "25", total: "35" },
+      { px: "0.07", sz: "5", total: "40" },
+    ];
+    const out = extendLevels(known, coarse, "buy");
+    expect(out.map((l) => [l.px, Number(l.sz)])).toEqual([["0.041", 10], ["0.052", 20], ["0.06", 5], ["0.07", 5]]);
+  });
+
+  it("goes down the bids, and keeps the book when nothing is deeper", () => {
+    const known = [{ px: "0.039", sz: "10", total: "10" }];
+    expect(extendLevels(known, [{ px: "0.03", sz: "15", total: "15" }], "sell").map((l) => Number(l.sz))).toEqual([10, 5]);
+    expect(extendLevels(known, [], "sell")).toBe(known);
+    expect(extendLevels([], known, "sell")).toEqual([]);
   });
 });

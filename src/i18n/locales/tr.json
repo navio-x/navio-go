@@ -894,6 +894,7 @@
     "bookGrouping": "Fiyat gruplama",
     "bookRatio": "Alış / satış oranı",
     "bookCumulative": "Her fiyata kadar kümülatif toplam",
+    "bookUnit": "Miktarları NAV veya USDC olarak göster",
     "filledPercent": "%{pct} doldu",
     "filledAmount": "Dolan {filled} / {total}",
     "sizePercent": "Kullanılabilir bakiyenin oranı",
@@ -2237,5 +2238,10 @@
     },
     "stopConfirm": "Bu işlem durdurulsun mu? Tamamlanan adımlar korunur: taşınmış NAV olduğu yerde kalır ve NAV sayfasında görünür.",
     "setupOnlyDone": "Alım satım hesabınız hazır."
+  },
+  "notify": {
+    "orderFilledTitle": "Emir gerçekleşti",
+    "orderFilledBuy": "Alış emri gerçekleşti: {amount} {base} ({pair})",
+    "orderFilledSell": "Satış emri gerçekleşti: {amount} {base} ({pair})"
   }
 }

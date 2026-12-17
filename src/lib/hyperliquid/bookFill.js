@@ -80,3 +80,37 @@ export function estimateOrder(levels, amount, { side, limitPx, orderType, byQuot
     unfilled,
   };
 }
+
+/**
+ * The most base a buy at `limitPx` can get for `quote`: what it takes from
+ * the asks at their own prices, plus what the money left over buys at the
+ * limit. Dividing the whole balance by the limit price instead would shrink
+ * the answer as the limit rises past cheaper asks.
+ */
+export function maxBuySize(asks, quote, limitPx) {
+  if (!(limitPx > 0) || !(quote > 0)) return 0;
+  return estimateOrder(asks, quote, { side: "buy", limitPx, orderType: "limit", byQuote: true }).size;
+}
+
+/**
+ * `levels` continued past its last price with the deeper part of `coarse`,
+ * the same side from a price-grouped feed that reaches further out. Both are
+ * best price first with `total` running sums; a coarse row adds only the size
+ * not already counted.
+ */
+export function extendLevels(levels, coarse, side) {
+  const last = levels[levels.length - 1];
+  if (!last) return levels;
+  const lastPx = Number(last.px);
+  let counted = Number(last.total);
+  const deeper = [];
+  for (const lvl of coarse) {
+    const px = Number(lvl.px);
+    if (side === "buy" ? px <= lastPx : px >= lastPx) continue;
+    const sz = Number(lvl.total) - counted;
+    if (!(sz > counted * EPS)) continue;
+    counted = Number(lvl.total);
+    deeper.push({ px: lvl.px, sz: String(sz), total: lvl.total });
+  }
+  return deeper.length ? [...levels, ...deeper] : levels;
+}

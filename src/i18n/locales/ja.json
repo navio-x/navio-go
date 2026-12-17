@@ -894,6 +894,7 @@
     "bookGrouping": "価格のグループ化",
     "bookRatio": "買い / 売り比率",
     "bookCumulative": "各価格までの累計",
+    "bookUnit": "数量をNAVまたはUSDCで表示",
     "filledPercent": "{pct}% 約定",
     "filledAmount": "約定 {filled} / {total}",
     "sizePercent": "利用可能残高に対する割合",
@@ -2237,5 +2238,10 @@
     },
     "stopConfirm": "この操作を停止しますか？完了したステップは保持されます。すでに移動したNAVはその場に残り、NAVページに表示されます。",
     "setupOnlyDone": "取引口座の準備ができました。"
+  },
+  "notify": {
+    "orderFilledTitle": "注文が約定しました",
+    "orderFilledBuy": "買い注文が約定: {amount} {base}（{pair}）",
+    "orderFilledSell": "売り注文が約定: {amount} {base}（{pair}）"
   }
 }

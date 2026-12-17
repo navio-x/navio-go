@@ -894,6 +894,7 @@
     "bookGrouping": "가격 묶음 단위",
     "bookRatio": "매수 / 매도 비율",
     "bookCumulative": "각 가격까지의 누적 합계",
+    "bookUnit": "수량을 NAV 또는 USDC로 표시",
     "filledPercent": "{pct}% 체결",
     "filledAmount": "체결 {filled} / {total}",
     "sizePercent": "사용 가능 잔액 대비 비율",
@@ -2237,5 +2238,10 @@
     },
     "stopConfirm": "이 작업을 중지할까요? 완료된 단계는 유지됩니다. 이미 이동한 NAV는 그대로 남아 NAV 페이지에 표시됩니다.",
     "setupOnlyDone": "거래 계정이 준비되었습니다."
+  },
+  "notify": {
+    "orderFilledTitle": "주문 체결",
+    "orderFilledBuy": "매수 주문 체결: {amount} {base} ({pair})",
+    "orderFilledSell": "매도 주문 체결: {amount} {base} ({pair})"
   }
 }

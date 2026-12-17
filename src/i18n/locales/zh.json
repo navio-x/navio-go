@@ -894,6 +894,7 @@
     "bookGrouping": "价格合并",
     "bookRatio": "买卖比例",
     "bookCumulative": "到各价格的累计总量",
+    "bookUnit": "以 NAV 或 USDC 显示数量",
     "filledPercent": "已成交 {pct}%",
     "filledAmount": "已成交 {filled} / {total}",
     "sizePercent": "占可用余额的比例",
@@ -2237,5 +2238,10 @@
     },
     "stopConfirm": "停止此操作？已完成的步骤会保留：已转移的 NAV 留在原处，并显示在 NAV 页面上。",
     "setupOnlyDone": "你的交易账户已就绪。"
+  },
+  "notify": {
+    "orderFilledTitle": "订单已成交",
+    "orderFilledBuy": "买单已成交：{amount} {base}（{pair}）",
+    "orderFilledSell": "卖单已成交：{amount} {base}（{pair}）"
   }
 }

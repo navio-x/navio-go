@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.1.15-alpha
+
+### Added
+- Advanced trading: a **NAV / USDC** button under the order book switches the amount column between the size in NAV and what it is worth in USDC (price × size). It works with the **Σ** cumulative toggle (running USDC total from the best price) and with price grouping; the depth bars and the buy/sell ratio follow the chosen unit. Remembered on the device
+- **Order-filled notification**: when a Hyperliquid order fills completely, a local notification says so ("Buy order filled: 1,000 NAV (NAV/USDC)"); tapping it opens that market. It is listened for on every screen while the app is open and unlocked; orders that filled while the app was in the background or closed are announced when it is opened again (open orders are remembered on the device and looked up). Each order is announced once; an order that fills the moment it is placed is not announced while the app is on screen. Permission is asked after placing a limit order
+
+### Fixed
+- Advanced trading: tapping higher sell orders no longer lowers the NAV amount and the USDC total after a point. What the balance can buy was worked out as if all of it were bought at the tapped price; it is now worked out level by level, so the amount grows until the balance runs out and then stays there. The slider and "Available" of a limit buy follow the same figure
+- Advanced trading: the order book no longer ends after 20 prices a side. Hyperliquid sends only 20 at a time, so the list goes on with its coarser books: past the last exact price, rows hold all the orders in a wider price step (3, then 2 significant figures). Order estimates count this depth too
+
+### Known limitations
+- The order book can still stop short of the very last order where a side has more than 20 price steps at 2 significant figures: Hyperliquid's public API offers nothing coarser
+- No notification arrives while the app is closed: there is no push server, so a fill is announced when the app is next opened
+- Notifications checked by tests and an Android compile only, not on a phone; the order book unit button was checked on screen in headless Chrome
+
 ## 0.1.14-alpha
 
 ### Added
