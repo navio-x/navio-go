@@ -12,24 +12,32 @@
 
   <div v-else class="p-5 space-y-5 bg-white text-gray-900 dark:bg-gh-900 dark:text-white transition-colors duration-300">
 
-    <!-- Header -->
-    <div class="flex items-center justify-between">
-      <h2 class="text-xl font-bold tracking-tight">{{ $t('walletList.title') }}</h2>
-      <div v-if="wallets.length > 0" class="flex items-center gap-2">
+    <!-- Header: the title gets its own row; the actions sit below it as two
+         equal buttons, so long translations never crowd the title. -->
+    <div class="space-y-4">
+      <div class="flex items-baseline gap-2">
+        <h2 class="text-2xl font-bold tracking-tight">{{ $t('walletList.title') }}</h2>
+        <span v-if="wallets.length > 0" class="text-sm font-medium text-gray-400 dark:text-gray-500">
+          {{ wallets.length }}
+        </span>
+      </div>
+      <div v-if="wallets.length > 0" class="grid grid-cols-2 gap-2">
+        <button
+          @click="router.push('/wallet/create')"
+          class="inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition
+          bg-blue-600 hover:bg-blue-700 text-white shadow-sm"
+        >
+          <Plus class="w-4 h-4 shrink-0" :stroke-width="2.25" />
+          <span class="truncate">{{ $t('walletList.createNew') }}</span>
+        </button>
         <button
           @click="router.push('/wallet/import')"
-          class="px-3 py-1.5 rounded-lg text-sm font-medium transition
+          class="inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-medium transition
           bg-gray-100 hover:bg-gray-200 text-gray-700
           dark:bg-gh-800 dark:hover:bg-gh-700 dark:text-gray-300"
         >
-          {{ $t('walletList.import') }}
-        </button>
-        <button
-          @click="router.push('/wallet/create')"
-          class="px-3 py-1.5 rounded-lg text-sm font-medium transition
-          bg-blue-600 hover:bg-blue-700 text-white"
-        >
-          + {{ $t('walletList.createNew') }}
+          <Download class="w-4 h-4 shrink-0" :stroke-width="2.25" />
+          <span class="truncate">{{ $t('walletList.import') }}</span>
         </button>
       </div>
     </div>
@@ -39,12 +47,7 @@
       v-if="wallets.length === 0"
       class="flex flex-col items-center justify-center py-20 space-y-6"
     >
-      <div class="w-16 h-16 rounded-2xl bg-gray-100 dark:bg-gh-800 flex items-center justify-center">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-            d="M3 10h18M7 15h1m4 0h1M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-        </svg>
-      </div>
+      <WalletAvatar size="lg" />
       <div class="text-center space-y-1">
         <p class="font-semibold text-gray-700 dark:text-gray-200">{{ $t('walletList.empty') }}</p>
         <p class="text-sm text-gray-400 dark:text-gray-500">{{ $t('walletList.getStarted') }}</p>
@@ -53,16 +56,20 @@
         <button
           @click="router.push('/wallet/create')"
           class="w-full py-3 rounded-xl text-sm font-semibold transition
-          bg-blue-600 hover:bg-blue-700 text-white shadow-sm"
+          bg-blue-600 hover:bg-blue-700 text-white shadow-sm
+          inline-flex items-center justify-center gap-2"
         >
-          + {{ $t('walletList.createNew') }}
+          <Plus class="w-4 h-4" :stroke-width="2.25" />
+          {{ $t('walletList.createNew') }}
         </button>
         <button
           @click="router.push('/wallet/import')"
           class="w-full py-3 rounded-xl text-sm font-medium transition
           bg-gray-100 hover:bg-gray-200 text-gray-700
-          dark:bg-gh-800 dark:hover:bg-gh-700 dark:text-gray-300"
+          dark:bg-gh-800 dark:hover:bg-gh-700 dark:text-gray-300
+          inline-flex items-center justify-center gap-2"
         >
+          <Download class="w-4 h-4" :stroke-width="2.25" />
           {{ $t('walletList.import') }}
         </button>
       </div>
@@ -79,12 +86,7 @@
       >
         <!-- Card top: avatar + info -->
         <div class="flex items-center gap-4 px-4 pt-4 pb-3">
-          <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-gray-900 dark:bg-gh-800">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-gray-300" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                d="M3 10h18M7 15h1m4 0h1M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-            </svg>
-          </div>
+          <WalletAvatar :seed="wallet.id" />
           <div class="min-w-0 flex-1">
             <p class="font-semibold truncate leading-tight">{{ wallet.name }}</p>
             <div class="flex items-center gap-2 mt-0.5">
@@ -363,8 +365,9 @@ import { passwordWaitMs, recordPasswordFailure, recordPasswordSuccess, waitSecon
 import { ref, computed, onMounted, watch, nextTick } from "vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
-import { Eye, EyeOff, Fingerprint } from "lucide-vue-next";
+import { Eye, EyeOff, Fingerprint, Plus, Download } from "lucide-vue-next";
 import StartupScreen from "@/components/StartupScreen.vue";
+import WalletAvatar from "@/components/WalletAvatar.vue";
 import { nextPaint } from "@/lib/nextPaint";
 import { getAllWallets, deleteWalletFull } from "@/stores/wallet_management";
 import { loadWallet, getNavioClient, LAST_WALLET_KEY } from "@/stores/navio";

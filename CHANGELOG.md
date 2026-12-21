@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.1.16-alpha
+
+### Changed
+- **navio-sdk 0.4.0 → 0.6.0.** New wallets now turn their 24 words into keys the way navio-core and Navio Electrum do, so the same recovery phrase opens the same wallet in those wallets too. Wallets already on the device keep working unchanged: same address, same recovery phrase, same balance and history
+- **Import type** on the import screen: **Core** (default; wallets made in navio-core, Navio Electrum or Navio GO 0.1.16 and later) or **Legacy** (wallets made in Navio GO 0.1.15 or earlier). The two give different wallets from the same words; picking the wrong one opens an empty wallet and does not touch any funds. A phrase that is not 24 words can only be Legacy and switches to it on its own
+- Wallet list: each wallet has a coloured wallet tile (the colour stays with the wallet), the title stands on its own row with the wallet count, and **Create New** / **Import** sit below it as two equal buttons with icons
+
+### Added
+- Create and import screens: an eye button on both password fields shows or hides what was typed
+- Create and import screens: while the button is disabled, a "To continue:" box under it lists what is missing (wallet name, recovery phrase, password length, special character, common password, password confirmation)
+
+### Fixed (in navio-sdk)
+- The wallet's seed is now stored encrypted with the wallet password; it was stored in plain text before. It is encrypted the first time a wallet is unlocked after the update
+- Some private keys were stored without their last digit by navio-sdk 0.4.0; they are repaired when the wallet is unlocked
+- Balances can no longer be faked by a wrong or malicious server; inputs of a sent transaction that never confirms are freed again after 30 minutes; token and NFT names show as soon as the wallet opens
+
+### Known limitations
+- **No going back**: once 0.1.16 has opened a wallet, an older Navio GO cannot open it any more
+- A wallet created in 0.1.16 opens as a different, empty wallet if its phrase is imported into Navio GO 0.1.15 or older (for example a browser extension that has not been updated)
+- Swap intents set before the update must be set again before the wallet replies to quote requests under them
+- Re-importing after a wrong import type needs a new wallet name, or the wrongly imported wallet deleted first
+- Checked with the test suite, a build, a script that opens a 0.4.0 wallet database with 0.6.0, and on screen in headless Chrome; not tried on a phone
+
 ## 0.1.15-alpha
 
 ### Added

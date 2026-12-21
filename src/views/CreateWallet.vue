@@ -33,11 +33,7 @@
     <!-- Password -->
     <div>
       <label class="block mb-2 font-semibold">{{ $t('wizard.password') }}</label>
-      <input
-        type="password"
-        v-model="password"
-        class="border border-gray-300 dark:border-gh-600 rounded p-2 w-full bg-white dark:bg-gh-800"
-      />
+      <PasswordField v-model="password" />
       <div class="mt-2 h-2 w-full rounded bg-gray-200 dark:bg-gh-700 overflow-hidden">
         <div
           class="h-full transition-all duration-300"
@@ -56,11 +52,7 @@
     <!-- Verify Password -->
     <div>
       <label class="block mb-2 font-semibold">{{ $t('wizard.verifyPassword') }}</label>
-      <input
-        type="password"
-        v-model="passwordVerify"
-        class="border border-gray-300 dark:border-gh-600 rounded p-2 w-full bg-white dark:bg-gh-800"
-      />
+      <PasswordField v-model="passwordVerify" />
       <p v-if="passwordVerify && !passwordsMatch" class="text-sm text-red-500 mt-1">
         {{ $t('wizard.passwordsDontMatch') }}
       </p>
@@ -83,6 +75,7 @@
       </span>
       <span v-else>{{ $t('wizard.createWallet') }}</span>
     </button>
+    <FormIssues :issues="issues" />
     <WizardNav :showBack="true" :showNext="false" />
 
     <!-- Connection error modal -->
@@ -146,6 +139,9 @@ import { passwordProblem as checkPassword } from "@/lib/passwordPolicy";
 import { ref, computed } from "vue";
 import { useRouter } from "vue-router";
 import WizardNav from "@/components/WizardNav.vue";
+import PasswordField from "@/components/PasswordField.vue";
+import FormIssues from "@/components/FormIssues.vue";
+import { walletFormIssues, hasSpecialChar as specialChar } from "@/lib/walletFormIssues";
 import { setWizardDraft } from "@/lib/walletWizard";
 
 const router = useRouter();
@@ -159,8 +155,7 @@ const connectionError = ref(null);
 
 // validations
 const hasValidName   = computed(() => walletName.value.trim().length > 0);
-const hasMinLength   = computed(() => password.value.length >= 6);
-const hasSpecialChar = computed(() => /[!@#$%^&*(),.?":{}|<>]/.test(password.value));
+const hasSpecialChar = computed(() => specialChar(password.value));
 const passwordsMatch = computed(() => password.value === passwordVerify.value);
 const passwordProblem = computed(() => checkPassword(password.value, walletName.value));
 
@@ -181,14 +176,13 @@ const strengthColor   = computed(() => {
   return "bg-green-500";
 });
 
-// final check
-const canContinue = computed(() =>
-  hasValidName.value &&
-  hasMinLength.value &&
-  hasSpecialChar.value &&
-  !passwordProblem.value &&
-  passwordsMatch.value
-);
+// final check: the button is enabled exactly when nothing is listed
+const issues = computed(() => walletFormIssues({
+  walletName:     walletName.value,
+  password:       password.value,
+  passwordVerify: passwordVerify.value,
+}));
+const canContinue = computed(() => issues.value.length === 0);
 
 async function MnemonicGenerate() {
   try {

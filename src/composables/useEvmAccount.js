@@ -39,6 +39,10 @@ function readMnemonic() {
   const client = getNavioClient();
   if (!client) throw new Error("wallet_not_ready");
   const keyManager = client.getKeyManager();
+  // navio-sdk >= 0.5.0 drops the mnemonic on lock() and getMnemonic() throws
+  // instead of returning it, so check first: the UI maps "wallet_locked" to
+  // "unlock your wallet", not to a generic derivation failure.
+  if (keyManager?.isEncrypted() && !keyManager.isUnlocked()) throw new Error("wallet_locked");
   const mnemonic = keyManager?.getMnemonic();
   if (!mnemonic) throw new Error("wallet_locked");
   return mnemonic;

@@ -57,6 +57,43 @@
       </p>
     </div>
 
+    <!-- DERIVATION (import type): navio-sdk 0.5.0 changed how words become
+         keys. Core is navio-core's way and the default; Legacy is how Navio GO
+         0.1.15 and earlier made wallets. The wrong one opens an empty wallet
+         without any error, hence the hint below. -->
+    <div>
+      <label class="block mb-2 font-semibold">{{ $t('wizard.derivation') }}</label>
+      <div class="space-y-2">
+        <label
+          v-for="opt in derivationOptions"
+          :key="opt.value"
+          class="flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors"
+          :class="[
+            derivation === opt.value
+              ? 'border-blue-600 bg-blue-50 dark:bg-blue-900/20'
+              : 'border-gray-300 dark:border-gh-600 bg-white dark:bg-gh-800',
+            opt.disabled ? 'opacity-50 cursor-not-allowed' : ''
+          ]"
+        >
+          <input
+            v-model="derivation"
+            type="radio"
+            name="derivation"
+            :value="opt.value"
+            :disabled="opt.disabled"
+            class="mt-1"
+          />
+          <span>
+            <span class="block font-medium">{{ $t(opt.title) }}</span>
+            <span class="block text-sm text-gray-500 dark:text-gray-400">{{ $t(opt.desc) }}</span>
+          </span>
+        </label>
+      </div>
+      <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">
+        {{ $t('wizard.derivationHint') }}
+      </p>
+    </div>
+
     <!-- START HEIGHT -->
     <div>
       <label class="block mb-2 font-semibold">{{ $t('wizard.startHeight') }}</label>
@@ -72,12 +109,7 @@
     <!-- PASSWORD -->
     <div>
       <label class="block mb-2 font-semibold">{{ $t('wizard.password') }}</label>
-      <input
-        v-model="password"
-        type="password"
-        class="w-full p-2 rounded-lg border border-gray-300 dark:border-gh-600
-        bg-white dark:bg-gh-800"
-      />
+      <PasswordField v-model="password" />
       <div class="mt-2 h-2 w-full rounded bg-gray-200 dark:bg-gh-700 overflow-hidden">
         <div
           class="h-full transition-all duration-300"
@@ -96,12 +128,7 @@
     <!-- VERIFY PASSWORD -->
     <div>
       <label class="block mb-2 font-semibold">{{ $t('wizard.verifyPassword') }}</label>
-      <input
-        v-model="passwordVerify"
-        type="password"
-        class="w-full p-2 rounded-lg border border-gray-300 dark:border-gh-600
-        bg-white dark:bg-gh-800"
-      />
+      <PasswordField v-model="passwordVerify" />
       <p v-if="passwordVerify && !passwordsMatch" class="text-sm text-red-500 mt-1">
         {{ $t('wizard.passwordsDontMatch') }}
       </p>
@@ -117,6 +144,7 @@
     >
       {{ $t('wizard.import') }}
     </button>
+    <FormIssues :issues="issues" />
 
     <WizardNav :showBack="true" :showNext="false" />
 
@@ -178,9 +206,12 @@
 <script setup>
 import { useBackClose } from '@/composables/useBackClose'
 import { passwordProblem as checkPassword } from "@/lib/passwordPolicy";
-import { ref, computed } from "vue";
+import { ref, computed, watch } from "vue";
 import { useRouter } from "vue-router";
 import WizardNav from "@/components/WizardNav.vue";
+import PasswordField from "@/components/PasswordField.vue";
+import FormIssues from "@/components/FormIssues.vue";
+import { walletFormIssues, hasSpecialChar as specialChar } from "@/lib/walletFormIssues";
 import { restoreWallet } from "@/stores/navio";
 
 const router = useRouter();
@@ -193,10 +224,32 @@ const password       = ref("");
 const passwordVerify = ref("");
 const loading        = ref(false);
 const connectionError = ref(null);
+// "core" | "legacy". Core by default; phrases that are not 24/26 words can
+// only be legacy and switch to it (see the watch below).
+const derivation     = ref("core");
+
+// navio-core's derivation needs 24 words (or a 26-word birthday phrase);
+// any other length can only be an older Navio GO wallet.
+const wordCount = computed(() => mnemonic.value.trim().split(/\s+/).filter(Boolean).length);
+const coreAllowed = computed(() => wordCount.value === 0 || wordCount.value === 24 || wordCount.value === 26);
+
+const derivationOptions = computed(() => [
+  { value: "core",   title: "wizard.derivationCore",   desc: "wizard.derivationCoreDesc",   disabled: !coreAllowed.value },
+  { value: "legacy", title: "wizard.derivationLegacy", desc: "wizard.derivationLegacyDesc", disabled: false },
+]);
+
+// A 12-word phrase can only be legacy: switch to it, and back to the core
+// default once the phrase is 24/26 words again (only if the user had not
+// picked legacy themselves).
+let autoLegacy = false;
+watch(coreAllowed, (ok) => {
+  if (!ok && derivation.value === "core") { derivation.value = "legacy"; autoLegacy = true; }
+  else if (ok && autoLegacy && derivation.value === "legacy") { derivation.value = "core"; autoLegacy = false; }
+});
+watch(derivation, (v, old) => { if (old !== undefined && v === "legacy" && coreAllowed.value) autoLegacy = false; });
 
 const hasValidName   = computed(() => walletName.value.trim().length > 0);
-const hasMinLength   = computed(() => password.value.length >= 6);
-const hasSpecialChar = computed(() => /[!@#$%^&*(),.?":{}|<>]/.test(password.value));
+const hasSpecialChar = computed(() => specialChar(password.value));
 const passwordsMatch = computed(() => password.value === passwordVerify.value);
 const passwordProblem = computed(() => checkPassword(password.value, walletName.value));
 
@@ -218,14 +271,15 @@ const strengthColor = computed(() => {
   return "bg-green-500";
 });
 
-const canImport = computed(() =>
-  hasValidName.value &&
-  mnemonic.value.trim() &&
-  hasMinLength.value &&
-  hasSpecialChar.value &&
-  !passwordProblem.value &&
-  passwordsMatch.value
-);
+// The button is enabled exactly when nothing is listed. A derivation is
+// always chosen (core by default), so it never needs listing.
+const issues = computed(() => walletFormIssues({
+  walletName:     walletName.value,
+  mnemonic:       mnemonic.value,
+  password:       password.value,
+  passwordVerify: passwordVerify.value,
+}));
+const canImport = computed(() => issues.value.length === 0 && !!derivation.value);
 
 async function doImport() {
   try {
@@ -238,6 +292,7 @@ async function doImport() {
       mnemonic:     mnemonic.value.trim(),
       password:     password.value,
       startHeight:  startHeight.value,
+      derivation:   derivation.value,
     });
 
     if (result && result.client) {

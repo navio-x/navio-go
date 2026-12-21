@@ -674,8 +674,16 @@ export async function loadWallet({
   startSync();
 }
 
-export async function restoreWallet({ wallet_name, network, mnemonic, startHeight, password }) {
+// How a recovery phrase becomes the wallet's keys. navio-sdk 0.5.0 changed
+// the default: Navio GO 0.1.15-alpha and earlier (navio-sdk <= 0.4.0) made
+// "legacy" wallets; navio-core, navio-electrum and Navio GO from 0.1.16 on
+// use "core". The same 24 words restore a *different*, empty wallet with the
+// wrong one, without any error, so the caller must say which it is.
+export const MNEMONIC_DERIVATIONS = ["legacy", "core"];
+
+export async function restoreWallet({ wallet_name, network, mnemonic, startHeight, password, derivation }) {
   if (!mnemonic) throw new Error("Mnemonic required");
+  if (!MNEMONIC_DERIVATIONS.includes(derivation)) throw new Error("Mnemonic derivation required");
   requirePassword(password);
   await initNavioSDK();
 
@@ -685,7 +693,7 @@ export async function restoreWallet({ wallet_name, network, mnemonic, startHeigh
   : undefined;
 
   // Never log the mnemonic, or clientConfig, which carries it.
-  console.log(`Restoring wallet (network: ${network} height: ${restoreHeight ?? "genesis"})...`);
+  console.log(`Restoring wallet (network: ${network} height: ${restoreHeight ?? "genesis"} derivation: ${derivation})...`);
 
   const clientConfig = {
     network,
@@ -699,6 +707,7 @@ export async function restoreWallet({ wallet_name, network, mnemonic, startHeigh
     walletDbPath: wallet_name,
     restoreFromHeight: restoreHeight,
     restoreFromMnemonic: mnemonic,
+    mnemonicDerivation: derivation,
   };
 
   const client = new NavioClient(clientConfig);
